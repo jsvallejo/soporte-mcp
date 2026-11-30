@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Arquitectura · Mesa de Ayuda MCP</title>
+<body style="margin:0;background:#fff;font-family:system-ui,sans-serif">
+<svg viewBox="0 0 980 560" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker></defs>
+<style>.b{stroke:#334155;stroke-width:1.5;rx:10}.t{font-size:14px;fill:#0f172a;text-anchor:middle}.s{font-size:11.5px;fill:#334155;text-anchor:middle}.l{stroke:#334155;stroke-width:1.5;fill:none;marker-end:url(#a)}.m{font-size:11px;fill:#475569}</style>
+<text x="490" y="30" class="t" style="font-size:18px;font-weight:700">Mesa de Ayuda con MCP — Arquitectura</text>
+<rect class="b" x="30" y="70" width="190" height="90" fill="#dbeafe"/><text x="125" y="105" class="t">Frontend</text><text x="125" y="125" class="s">index.html: dashboard,</text><text x="125" y="141" class="s">tickets, KB y chat</text>
+<rect class="b" x="290" y="70" width="190" height="90" fill="#dcfce7"/><text x="385" y="105" class="t">Backend (FastAPI)</text><text x="385" y="125" class="s">app.py: API, lógica y</text><text x="385" y="141" class="s">agente (bucle de Tools)</text>
+<rect class="b" x="290" y="230" width="190" height="90" fill="#fef9c3"/><text x="385" y="265" class="t">Cliente MCP</text><text x="385" y="285" class="s">Sesión stdio dentro</text><text x="385" y="301" class="s">del backend</text>
+<rect class="b" x="590" y="70" width="190" height="90" fill="#fce7f3"/><text x="685" y="105" class="t">Modelo de IA</text><text x="685" y="125" class="s">NVIDIA (gpt-oss / nemotron)</text><text x="685" y="141" class="s">decide qué Tool usar</text>
+<rect class="b" x="560" y="230" width="250" height="90" fill="#ede9fe"/><text x="685" y="262" class="t">Servidor MCP (server.py)</text><text x="685" y="282" class="s">Tools: crear_ticket · clasificar_incidente</text><text x="685" y="298" class="s">buscar_tickets_similares · buscar_solucion</text><text x="685" y="314" class="s">listar_tickets · actualizar_ticket</text>
+<rect class="b" x="560" y="400" width="110" height="80" fill="#ffedd5"/><text x="615" y="435" class="t">Resources</text><text x="615" y="455" class="s">kb://*.md</text>
+<rect class="b" x="700" y="400" width="110" height="80" fill="#ffedd5"/><text x="755" y="435" class="t">SQLite</text><text x="755" y="455" class="s">tickets.db</text>
+<rect class="b" x="560" y="500" width="250" height="40" fill="#f1f5f9"/><text x="685" y="525" class="s">Manuales y FAQ en Markdown (carpeta kb/)</text>
+<path class="l" d="M220 105H290"/><text x="225" y="98" class="m">HTTP/JSON</text>
+<path class="l" d="M480 105H590"/><text x="492" y="98" class="m">mensajes + tools</text>
+<path class="l" d="M385 160V230"/><text x="392" y="200" class="m">call_tool</text>
+<path class="l" d="M480 275H560"/><text x="486" y="268" class="m">stdio</text>
+<path class="l" d="M615 320V400"/><path class="l" d="M755 320V400"/>
+<path class="l" d="M670 480V500" /><text x="40" y="420" class="m">Flujo: usuario → frontend → backend → modelo decide Tool →</text><text x="40" y="438" class="m">cliente MCP → servidor MCP → datos reales → respuesta al usuario.</text>
+<text x="40" y="470" class="m">Seguridad: validación de entradas, SQL parametrizado, listas blancas,</text><text x="40" y="488" class="m">anti path-traversal en Resources, servidor solo en 127.0.0.1.</text>
+</svg></body></html>

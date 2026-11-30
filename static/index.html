@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesa de Ayuda · MCP</title>
+<style>
+:root{--bg:#0f172a;--panel:#1e293b;--panel2:#273449;--txt:#e2e8f0;--mut:#94a3b8;--ac:#38bdf8;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--bd:#334155}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--txt);height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:16px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--bd)}
+header h1{font-size:17px;margin:0}header .tag{font-size:12px;color:var(--mut)}
+nav{display:flex;gap:4px;margin-left:24px}nav button{background:none;border:0;color:var(--mut);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px}
+nav button.on{background:var(--panel2);color:var(--txt)}
+main{flex:1;display:grid;grid-template-columns:1fr 420px;min-height:0}
+#vistas{overflow:auto;padding:18px}#chat{border-left:1px solid var(--bd);display:flex;flex-direction:column;background:var(--panel);min-height:0}
+.v{display:none}.v.on{display:block}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--bd);border-radius:12px;padding:14px}.card b{font-size:26px;display:block}.card span{color:var(--mut);font-size:12px}
+.box{background:var(--panel);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:16px}
+h2{font-size:15px;margin:0 0 10px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--bd);font-size:13px;vertical-align:top}th{color:var(--mut);font-weight:600}
+.pill{padding:2px 8px;border-radius:99px;font-size:11px;background:var(--panel2)}
+.p-critica{background:#7f1d1d;color:#fecaca}.p-alta{background:#78350f;color:#fde68a}.p-media{background:#1e3a5f;color:#bae6fd}.p-baja{background:#14532d;color:#bbf7d0}
+.bar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12px}.bar i{display:block;height:12px;border-radius:6px;background:var(--ac)}.bar span{width:84px;color:var(--mut)}
+input,select,textarea,button.btn{font:inherit;background:var(--panel2);color:var(--txt);border:1px solid var(--bd);border-radius:8px;padding:8px}
+textarea{width:100%;min-height:90px}input[type=text]{width:100%}label{display:block;margin:10px 0 4px;color:var(--mut);font-size:12px}
+button.btn{cursor:pointer}button.pri{background:var(--ac);color:#04283d;border:0;font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+.msg{padding:8px 12px;border-radius:12px;margin:6px 0;max-width:92%;white-space:pre-wrap}.u{background:#0c4a6e;margin-left:auto}.a{background:var(--panel2)}
+#msgs{flex:1;overflow:auto;padding:12px}#trace{max-height:34%;overflow:auto;border-top:1px solid var(--bd);padding:8px 12px;background:#0b1220;font-size:12px}
+#trace h3{margin:0 0 6px;font-size:12px;color:var(--ac)}.tc{border-left:3px solid var(--ok);padding:4px 8px;margin:6px 0;background:#111c30;border-radius:4px}
+.tc code{color:var(--warn)}.tc pre{margin:4px 0 0;white-space:pre-wrap;color:var(--mut);max-height:90px;overflow:auto}
+#in{display:flex;gap:8px;padding:10px;border-top:1px solid var(--bd)}#in input{flex:1}
+.sug{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}.sug button{font-size:11px;padding:4px 8px;border-radius:99px;background:var(--panel2);color:var(--mut);border:1px solid var(--bd);cursor:pointer}
+pre.md{white-space:pre-wrap;background:#0b1220;padding:12px;border-radius:8px}.ok{color:var(--ok)}.err{color:var(--bad)}
+@media(max-width:1000px){main{display:block;overflow:auto}#vistas{overflow:visible}#chat{height:75vh;min-height:440px;border-left:0;border-top:1px solid var(--bd)}.cards{grid-template-columns:repeat(2,1fr)}header{flex-wrap:wrap}nav{margin-left:0}}
+</style></head><body>
+<header><h1>🛠 Mesa de Ayuda · MCP</h1><span class="tag" id="cfg">…</span>
+<nav><button data-v="dash" class="on">Dashboard</button><button data-v="nuevo">Nuevo ticket</button><button data-v="kb">Base de conocimiento</button></nav></header>
+<main>
+<div id="vistas">
+ <section class="v on" id="dash">
+  <div class="cards" id="cards"></div>
+  <div class="row"><div class="box"><h2>Tickets por estado</h2><div id="g-estado"></div></div><div class="box"><h2>Tickets por categoría</h2><div id="g-cat"></div></div></div>
+  <div class="box"><div class="row" style="align-items:end"><h2 style="flex:2;margin:0">Tickets</h2>
+   <select id="f-estado"><option value="">Todos los estados</option><option>abierto</option><option>en_proceso</option><option>resuelto</option><option>cerrado</option></select>
+   <select id="f-cat"><option value="">Todas las categorías</option><option>hardware</option><option>red</option><option>software</option><option>cuentas</option><option>impresoras</option><option>otro</option></select></div>
+   <table><thead><tr><th>#</th><th>Título</th><th>Categoría</th><th>Prioridad</th><th>Estado</th><th>Solicitante</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+ </section>
+ <section class="v" id="nuevo"><div class="box"><h2>Registrar ticket</h2>
+  <label>Título</label><input type="text" id="n-t"><label>Descripción</label><textarea id="n-d"></textarea>
+  <div class="row"><div><label>Solicitante</label><input type="text" id="n-s"></div>
+  <div><label>Categoría (opcional)</label><select id="n-c"><option value="">Automática (MCP)</option><option>hardware</option><option>red</option><option>software</option><option>cuentas</option><option>impresoras</option><option>otro</option></select></div>
+  <div><label>Prioridad (opcional)</label><select id="n-p"><option value="">Automática (MCP)</option><option>baja</option><option>media</option><option>alta</option><option>critica</option></select></div></div>
+  <p><button class="btn" id="b-cls">Clasificar</button> <button class="btn" id="b-sim">Ver similares y soluciones</button> <button class="btn pri" id="b-crear">Crear ticket</button></p>
+  <div id="n-out"></div></div></section>
+ <section class="v" id="kb"><div class="box"><h2>Resources MCP · kb://</h2><div class="row" id="kb-list"></div><pre class="md" id="kb-doc">Selecciona un documento.</pre></div></section>
+</div>
+<aside id="chat"><div id="msgs"><div class="msg a">Hola, soy el asistente de la mesa de ayuda. Cuéntame tu problema y consulto tickets, manuales y soluciones usando las herramientas MCP.</div></div>
+<div class="sug"><button>Mi PC no enciende y no hay luces</button><button>No hay internet en la oficina 5, soy Ana</button><button>¿Cuántos tickets abiertos hay?</button></div>
+<div id="trace"><h3>⚙ Herramientas MCP ejecutadas</h3><div id="tr">Aquí verás cada Tool que usa el modelo.</div></div>
+<div id="in"><input id="q" placeholder="Escribe tu consulta…"><button class="btn pri" id="send">Enviar</button></div></aside>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function tool(n,args={}){const r=await fetch('/api/tool/'+n,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({args})});const j=await r.json();trace([j]);return j.resultado}
+function trace(list,reset){const t=$('#tr');if(reset)t.innerHTML='';list.forEach(x=>{t.insertAdjacentHTML('beforeend',`<div class="tc"><code>${esc(x.tool)}</code>(${esc(JSON.stringify(x.args))}) · ${x.ms} ms<pre>${esc(JSON.stringify(x.resultado,null,1).slice(0,500))}</pre></div>`)});t.scrollTop=t.scrollHeight}
+$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$$('.v').forEach(v=>v.classList.remove('on'));$('#'+b.dataset.v).classList.add('on');if(b.dataset.v==='kb')cargarKB()});
+function bars(el,obj,color){const m=Math.max(1,...Object.values(obj));$(el).innerHTML=Object.entries(obj).map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${v/m*70}%;background:${color}"></i>${v}</div>`).join('')}
+async function dash(){
+ const all=await tool('listar_tickets',{limite:100});const T=all.tickets,R=all.resumen_por_estado;
+ const cnt=k=>T.filter(t=>t.categoria===k).length,cats={};T.forEach(t=>cats[t.categoria]=(cats[t.categoria]||0)+1);
+ $('#cards').innerHTML=[['Total',T.length],['Abiertos',R.abierto||0],['En proceso',R.en_proceso||0],['Críticos activos',T.filter(t=>t.prioridad==='critica'&&['abierto','en_proceso'].includes(t.estado)).length]].map(([a,b])=>`<div class="card"><b>${b}</b><span>${a}</span></div>`).join('');
+ bars('#g-estado',R,'#38bdf8');bars('#g-cat',cats,'#4ade80');tabla()}
+async function tabla(){const a={limite:100};if($('#f-estado').value)a.estado=$('#f-estado').value;if($('#f-cat').value)a.categoria=$('#f-cat').value;
+ const r=await tool('listar_tickets',a);$('#tb').innerHTML=(r.tickets||[]).map(t=>`<tr><td>${t.id}</td><td title="${esc(t.descripcion)}">${esc(t.titulo)}</td><td>${t.categoria}</td><td><span class="pill p-${t.prioridad}">${t.prioridad}</td><td>${t.estado}</td><td>${esc(t.solicitante)}</td>
+ <td>${['abierto','en_proceso'].includes(t.estado)?`<button class="btn" onclick="avanzar(${t.id},'${t.estado}')">${t.estado==='abierto'?'Tomar':'Resolver'}</button>`:''}</td></tr>`).join('')}
+async function avanzar(id,e){if(e==='abierto')await tool('actualizar_ticket',{ticket_id:id,estado:'en_proceso'});else{const s=prompt('Solución aplicada:');if(!s)return;const r=await tool('actualizar_ticket',{ticket_id:id,estado:'resuelto',solucion:s});if(!r.actualizado)alert(r.error)}dash()}
+$('#f-estado').onchange=$('#f-cat').onchange=tabla;
+function nuevoArgs(){return{titulo:$('#n-t').value,descripcion:$('#n-d').value,solicitante:$('#n-s').value,categoria:$('#n-c').value,prioridad:$('#n-p').value}}
+$('#b-cls').onclick=async()=>{const r=await tool('clasificar_incidente',{descripcion:$('#n-t').value+' '+$('#n-d').value});$('#n-out').innerHTML=r.error?`<p class="err">${esc(r.error)}</p>`:`<p>Sugerido por MCP → categoría <b>${r.categoria}</b>, prioridad <b>${r.prioridad}</b></p>`}
+$('#b-sim').onclick=async()=>{const q=$('#n-t').value+' '+$('#n-d').value;const a=await tool('buscar_tickets_similares',{descripcion:q}),b=await tool('buscar_solucion',{consulta:q});
+ $('#n-out').innerHTML='<h2>Tickets similares</h2>'+((a.tickets||[]).map(t=>`<p>#${t.id} <b>${esc(t.titulo)}</b> (${t.estado}) · similitud ${t.similitud}<br><span style="color:var(--mut)">${esc(t.solucion||'Sin solución aún')}</span></p>`).join('')||'<p>Sin coincidencias.</p>')+'<h2>Manuales</h2>'+((b.manuales||[]).map(m=>`<p><b>${esc(m.recurso)}</b><pre class="md">${esc(m.fragmento)}</pre></p>`).join('')||'<p>Sin coincidencias.</p>')}
+$('#b-crear').onclick=async()=>{const r=await tool('crear_ticket',nuevoArgs());$('#n-out').innerHTML=r.creado?`<p class="ok">${esc(r.mensaje)} Categoría ${r.categoria}, prioridad ${r.prioridad}.</p>`:`<p class="err">${(r.errores||[r.error]).map(esc).join('<br>')}</p>`;if(r.creado){['#n-t','#n-d','#n-s'].forEach(s=>$(s).value='');dash()}}
+async function cargarKB(){const l=await (await fetch('/api/resources')).json();$('#kb-list').innerHTML=l.map(n=>`<button class="btn" onclick="verDoc('${n}')">kb://${n}</button>`).join('')}
+async function verDoc(n){const r=await (await fetch('/api/resource/'+n)).json();$('#kb-doc').textContent=r.contenido||r.detail}
+const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const hist=[];
+async function enviar(txt){txt=(txt||$('#q').value).trim();if(!txt)return;$('#q').value='';$('#msgs').insertAdjacentHTML('beforeend',`<div class="msg u">${esc(txt)}</div>`);hist.push({role:'user',content:txt});
+ const w=document.createElement('div');w.className='msg a';w.textContent='Pensando…';$('#msgs').appendChild(w);$('#msgs').scrollTop=1e9;
+ try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mensajes:hist})});const j=await r.json();
+  if(j.traza)trace(j.traza,true);w.innerHTML=md(j.respuesta||j.error);if(j.respuesta)hist.push({role:'assistant',content:j.respuesta});if((j.traza||[]).some(t=>['crear_ticket','actualizar_ticket'].includes(t.tool)))dash()}
+ catch(e){w.textContent='Error de conexión con el backend.'}$('#msgs').scrollTop=1e9}
+$('#send').onclick=()=>enviar();$('#q').onkeydown=e=>{if(e.key==='Enter')enviar()};$$('.sug button').forEach(b=>b.onclick=()=>enviar(b.textContent));
+fetch('/api/config').then(r=>r.json()).then(c=>{$('#cfg').innerHTML=`${c.tools.length} Tools MCP · modelo ${esc(c.modelo)} · ${c.api_key?'<span class="ok">API key OK</span>':'<span class="err">falta API key (.env)</span>'}`});
+dash();
+</script></body></html>
