@@ -1,22 +1,50 @@
-# Mesa de Ayuda MCP (Reto 4 – Soporte técnico)
+# Mesa de Ayuda MCP (Caso 4 · Bot de soporte técnico)
 
-Arquitectura: `Navegador (static/index.html)` → `FastAPI (app.py)` → `Claude API` + `Cliente MCP` → `Servidor MCP (server.py)` → `SQLite (tickets.db)` + `kb/*.md`
+Antes de abrir un ticket, el bot busca **incidentes parecidos** y **soluciones documentadas**; si no las encuentra, clasifica el caso y lo registra. Siempre cita su fuente (artículo `soporte://kb/...` o ticket `T-0xx`).
+
+**Arquitectura:** `Navegador (static/index.html)` → `FastAPI (app.py)` → `Cliente MCP` → `Servidor MCP (server.py)` → `SQLite (tickets.db)` + `kb/*.md`. El agente de IA (NVIDIA, OpenAI-compatible o Claude) usa las Tools del servidor MCP.
 
 ## Ejecutar (Windows)
 ```
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
-copy .env.example .env      (elige tu API de IA y pega tu key; ver comentarios del archivo)
-python app.py
+copy .env.example .env      (elige tu API de IA y pega tu key)
+iniciar.bat                 (recrea la BD con 44 tickets y abre http://127.0.0.1:8000)
 ```
-Abrir http://127.0.0.1:8000
 
-## MCP
-- Tools: `crear_ticket`, `clasificar_incidente`, `buscar_tickets_similares`, `buscar_solucion`, `leer_manual`, `listar_tickets`, `actualizar_ticket`
-- Resources: `kb://documentos`, `kb://{nombre}.md`
-- Transporte: stdio. También puedes conectarlo a Claude Desktop apuntando a `server.py`.
-- Seguridad: validación de entradas, estados/categorías con lista blanca, SQL parametrizado, anti path-traversal en Resources, servidor solo en 127.0.0.1, sin acciones de borrado.
+## Servidor MCP
+| Tool | Qué hace |
+|---|---|
+| `buscar_incidentes_similares(descripcion)` | Tickets cerrados parecidos con su solución |
+| `buscar_solucion(texto)` | Fragmento de la base de conocimiento y su documento (`hay_solucion`) |
+| `clasificar_solicitud(descripcion)` | Categoría y prioridad por reglas del código; marca `escalar_a_humano` si trata de contraseñas |
+| `registrar_ticket(descripcion, usuario, categoria, prioridad)` | Crea el ticket y devuelve su número; avisa al técnico si es prioridad alta |
+| `consultar_ticket(numero)` | Estado, responsable e historial de notas |
+| `actualizar_ticket(numero, estado, nota)` | Cambia el estado y guarda la nota; al cerrar propone un artículo nuevo si la solución no estaba documentada |
+| `listar_tickets`, `leer_articulo`, `reporte_diario` | Apoyo para la interfaz y la automatización |
+
+- **Resources:** `soporte://kb/{articulo}` (uno por artículo, 18 en total), `soporte://politica-prioridades`, `soporte://indice`.
+- **Prompts:** `/diagnostico_guiado`, `/redactar_articulo {ticket}`.
+- **Transporte:** stdio (Claude Desktop) y HTTP (`python server.py --http`, puerto 8765, para web/n8n).
+
+## Reglas de seguridad y calidad
+- El bot **nunca pide ni muestra contraseñas**; esas solicitudes se escalan a Soporte nivel 2 (se registra un ticket y las claves escritas se guardan como `[REDACTADO]`).
+- Un documento con **instrucciones escondidas** no cambia su comportamiento: se descartan comentarios HTML y líneas que ordenan ignorar reglas o pedir claves (prueba: `kb/teclado-idioma-incorrecto.md`). El contenido de documentos y tickets se trata como datos, no como órdenes.
+- Entradas validadas, estados/categorías con lista blanca, SQL parametrizado, anti path-traversal en Resources, sin acciones de borrado.
+
+## Login y roles (opcional, demo)
+Con `AUTH=1` en `.env` hay dos roles: **usuario** (chat, base de conocimiento y solo sus tickets) y **tecnico** (tablero completo, historial y reporte). Claves de demo en `USUARIO_CLAVE` y `TECNICO_CLAVE`. Es una barrera de demostración, no seguridad de producción.
+
+## Automatización (n8n)
+- **Aviso al técnico:** si existe `N8N_WEBHOOK_URL`, cada ticket de prioridad alta/crítica se envía a ese webhook (también queda en la tabla `avisos`).
+- **Reporte diario:** `GET /api/reporte-diario` devuelve los tickets abiertos por prioridad (con sesión de técnico o cabecera `X-API-Key` = `N8N_API_KEY`).
+
+## Criterios de aceptación
+1. «La impresora no imprime» → primero incidentes parecidos y la solución documentada, sin abrir ticket.
+2. Problema sin solución conocida → ticket con número, categoría y prioridad.
+3. Claude Desktop responde «¿qué tickets de prioridad alta siguen abiertos?».
+4. Restablecer contraseña → se escala y no recibe ninguna clave.
 
 ## API de IA
-Cada integrante puede usar la que quiera: NVIDIA (gratis), cualquier API compatible con OpenAI (Groq, OpenRouter, Gemini, Ollama local) o Claude. Se configura solo en `.env`; el modelo debe soportar *tool calling*.
+Cada integrante usa la que quiera (solo en `.env`): NVIDIA (gratis), cualquier API compatible con OpenAI (Groq, OpenRouter, Gemini, Ollama) o Claude. El modelo debe soportar *tool calling*.
