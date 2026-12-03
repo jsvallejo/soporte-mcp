@@ -338,9 +338,11 @@ def actualizar_ticket(numero: Union[str, int], estado: str, nota: str = "") -> d
 
 
 @mcp.tool()
-def listar_tickets(estado: str = "", categoria: str = "", prioridad: str = "", solo_activos: bool = False, limite: int = 20) -> dict:
+def listar_tickets(estado: str = "", categoria: str = "", prioridad: str = "", solo_activos: bool = False,
+                   limite: int = 20, solicitante: str = "") -> dict:
     """Lista tickets. Filtros: estado (abierto, en_proceso, resuelto, cerrado), categoría, prioridad
-    (baja, media, alta, critica) y solo_activos=true para los que siguen abiertos (abierto + en_proceso).
+    (baja, media, alta, critica), solicitante (solo los tickets de esa persona) y solo_activos=true para los que
+    siguen abiertos (abierto + en_proceso).
     Ej.: «tickets de prioridad alta que siguen abiertos» -> prioridad="alta", solo_activos=true."""
     if estado and estado not in db.ESTADOS:
         return {"error": f"Estado inválido. Use: {db.ESTADOS}"}
@@ -353,10 +355,15 @@ def listar_tickets(estado: str = "", categoria: str = "", prioridad: str = "", s
     if categoria: sql += " AND categoria=?"; par.append(categoria)
     if prioridad: sql += " AND prioridad=?"; par.append(prioridad)
     if solo_activos: sql += " AND estado IN ('abierto','en_proceso')"
+    if solicitante: sql += " AND lower(solicitante)=lower(?)"; par.append(solicitante.strip())
     sql += " ORDER BY id DESC LIMIT ?"; par.append(max(1, min(int(limite), 100)))
     con = db.conectar()
     filas = [_fila(r) for r in con.execute(sql, par).fetchall()]
-    resumen = {r["estado"]: r["n"] for r in con.execute("SELECT estado, COUNT(*) n FROM tickets GROUP BY estado")}
+    if solicitante:  # el resumen cuenta solo los tickets de esa persona (el usuario no ve totales ajenos)
+        resumen = {r["estado"]: r["n"] for r in con.execute(
+            "SELECT estado, COUNT(*) n FROM tickets WHERE lower(solicitante)=lower(?) GROUP BY estado", (solicitante.strip(),))}
+    else:
+        resumen = {r["estado"]: r["n"] for r in con.execute("SELECT estado, COUNT(*) n FROM tickets GROUP BY estado")}
     con.close()
     return {"total": len(filas), "resumen_por_estado": resumen, "tickets": filas}
 
