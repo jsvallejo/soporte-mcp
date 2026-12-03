@@ -7,3 +7,6 @@ venv/
 .venv/
 __pycache__/
 *.pyc
+
+_backup_antes_ficha/
+static/index.old.html

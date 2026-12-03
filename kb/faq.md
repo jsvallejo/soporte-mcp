@@ -13,4 +13,4 @@ Crítica: 1 hora. Alta: 4 horas. Media: 1 día hábil. Baja: 3 días hábiles.
 Nombre, ubicación, qué estaba haciendo, mensaje de error y desde cuándo ocurre.
 
 **¿Cómo reinicio mi contraseña?**
-Crea un ticket de categoría cuentas; el equipo verificará tu identidad.
+El bot no gestiona contraseñas. Se registra un ticket de categoría cuentas y una persona de Soporte nivel 2 verificará tu identidad.
