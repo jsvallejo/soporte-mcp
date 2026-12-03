@@ -318,21 +318,59 @@ body.chat-open #bot .cerrar-x{display:grid}
   body.chat-open #bot{display:none}
   #saludo{right:1.25rem;bottom:6.6rem}
 }
+
+/* ===== Login y roles ===== */
+#login{position:fixed;inset:0;z-index:200;background:var(--bg);display:none;align-items:center;justify-content:center;padding:1rem}
+#login.on{display:flex}
+#login .card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:1.6rem;width:min(24rem,100%)}
+#login h2{margin:0 0 .2rem}#login p{margin:.2rem 0 1rem;color:var(--mut)}
+#login label{display:block;margin:.7rem 0 .25rem;font-weight:600}
+#login input{width:100%;padding:.6rem .7rem;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surf2);color:var(--ink);font:inherit}
+#login .btn{width:100%;margin-top:1rem;padding:.65rem}
+#login .err{color:var(--bad);min-height:1.2rem;margin-top:.5rem}
+#login small{display:block;margin-top:.8rem;color:var(--mut)}
+#who{color:var(--mut);font-size:.85rem;margin-right:.4rem}
+.portal{text-align:center;padding:2.2rem 1.2rem}
+.portal h2{font-size:1.6rem;margin:0 0 .4rem}
+.portal p{color:var(--mut);max-width:38rem;margin:.2rem auto 1.2rem}
+.portal .chips2{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:.8rem}
+body:not([data-rol="usuario"]) nav button[data-v="portal"]{display:none}
+body:not([data-rol="admin"]) nav button[data-v="usuarios"]{display:none}
+#usuarios select{padding:.35rem .5rem;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surf2);color:var(--ink);font:inherit}
+body[data-rol="usuario"] nav button[data-v="hist"],body[data-rol="usuario"] nav button[data-v="nuevo"]{display:none}
+body[data-rol="usuario"] [data-tomar],body[data-rol="usuario"] #b-tools,body[data-rol="usuario"] #trace{display:none}
 </style>
 </head>
 <body>
+<div id="login" role="dialog" aria-modal="true" aria-labelledby="l-t">
+  <form class="card" id="f-login" autocomplete="on">
+    <h2 id="l-t">Mesa de Ayuda</h2>
+    <p id="l-sub">Inicia sesión para continuar.</p>
+    <div id="l-nom-w" hidden><label for="l-n">Nombre</label><input id="l-n" autocomplete="name" placeholder="Ej. Ana Pérez"></div>
+    <label for="l-u">Correo</label><input id="l-u" type="email" autocomplete="email" required autofocus placeholder="tucorreo@empresa.com">
+    <label for="l-c">Contraseña</label><input id="l-c" type="password" autocomplete="current-password" required minlength="8">
+    <div class="err" id="l-err" role="alert"></div>
+    <button class="btn pri" type="submit" id="l-btn">Entrar</button>
+    <small><a href="#" id="l-mode">¿No tienes cuenta? Crear cuenta</a></small>
+    <small>La cuenta nueva es de usuario (chat y sus tickets). El técnico lo crea el administrador.</small>
+  </form>
+</div>
+
 <header>
   <div class="brand">
     <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div><h1>Mesa de Ayuda</h1><small>Soporte técnico con MCP</small></div>
   </div>
   <nav role="tablist" aria-label="Secciones">
+    <button role="tab" data-v="portal" aria-selected="false">Mesa de ayuda</button>
     <button role="tab" data-v="dash" aria-selected="true">Tablero</button>
     <button role="tab" data-v="nuevo" aria-selected="false">Nuevo ticket</button>
     <button role="tab" data-v="hist" aria-selected="false">Historial</button>
     <button role="tab" data-v="kb" aria-selected="false">Base de conocimiento</button>
+    <button role="tab" data-v="usuarios" aria-selected="false">Usuarios</button>
   </nav>
   <div class="hdr-right">
+    <span id="who" hidden></span><button class="icon-btn" id="b-out" hidden>Salir</button>
     <div class="status" id="cfg"><span class="dot"></span>Conectando con el servidor MCP…</div>
     <button class="icon-btn" id="b-size" title="Cambiar tamaño de texto (para proyector)" aria-pressed="false">A+</button>
     <button class="icon-btn" id="b-theme" title="Cambiar entre tema claro y oscuro">Tema oscuro</button>
@@ -341,6 +379,31 @@ body.chat-open #bot .cerrar-x{display:grid}
 
 <main>
 <div id="vistas">
+
+  <!-- ===== Usuarios y permisos (solo administrador) ===== -->
+  <section class="v" id="usuarios" aria-label="Usuarios y permisos">
+    <div class="box">
+      <div class="toolbar"><h2>Usuarios y permisos</h2><button class="btn sm" id="b-usu">Actualizar</button></div>
+      <p class="muted" style="margin:.2rem 0 .8rem">Delega permisos: <b>usuario</b> (chat y sus tickets), <b>soporte</b> (tablero, historial y atención de tickets) o <b>admin</b> (todo y gestión de cuentas).</p>
+      <div id="u-msg" aria-live="polite"></div>
+      <table><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Creada</th></tr></thead><tbody id="u-tb"></tbody></table>
+    </div>
+  </section>
+
+  <!-- ===== Portal del usuario ===== -->
+  <section class="v" id="portal" aria-label="Mesa de ayuda">
+    <div class="box portal">
+      <h2>¿En qué podemos ayudarte?</h2>
+      <p>Cuéntale tu problema al asistente. Primero busca si ya existe una solución y, si no la hay, abre un ticket por ti.</p>
+      <div class="d-actions" style="justify-content:center"><button class="btn pri" id="p-chat">Abrir chat de soporte</button><button class="btn" data-go="dash">Mis tickets</button><button class="btn" data-go="kb">Base de conocimiento</button></div>
+      <div class="chips2" id="p-sug">
+        <button class="btn sm">La impresora no imprime</button>
+        <button class="btn sm">No puedo conectarme a la VPN</button>
+        <button class="btn sm">Mi equipo está muy lento</button>
+        <button class="btn sm">Necesito restablecer mi contraseña</button>
+      </div>
+    </div>
+  </section>
 
   <!-- ===== Tablero ===== -->
   <section class="v on" id="dash" aria-label="Tablero">
@@ -457,6 +520,18 @@ body.chat-open #bot .cerrar-x{display:grid}
 </aside>
 
 <script>
+/* ===== Sesión: el token viaja en cada llamada a /api ===== */
+const _f=window.fetch.bind(window);
+const tokenSes=()=>{try{return sessionStorage.getItem('mda-token')||''}catch{return ''}};
+let ES_TEC=true;
+window.fetch=async(u,o={})=>{
+  if(typeof u==='string'&&u.startsWith('/api/')&&tokenSes())o={...o,headers:{...(o.headers||{}),Authorization:'Bearer '+tokenSes()}};
+  const r=await _f(u,o);
+  if(r.status===401&&u!=='/api/login')mostrarLogin();
+  return r;
+};
+function mostrarLogin(){document.getElementById('login').classList.add('on')}
+
 /* ================= Utilidades ================= */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -530,9 +605,33 @@ function traza(list,reset){
 function ir(v){
   $$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
   $$('.v').forEach(s=>s.classList.toggle('on',s.id===v));
-  if(v==='kb')cargarKB();if(v==='hist')cargarHistorial();
+  if(v==='kb')cargarKB();if(v==='hist')cargarHistorial();if(v==='usuarios')cargarUsuarios();
 }
 $$('nav button').forEach(b=>b.onclick=()=>ir(b.dataset.v));
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)ir(g.dataset.go)});
+document.getElementById('p-chat').onclick=()=>abrirChat(true);
+document.getElementById('p-sug').onclick=e=>{if(e.target.tagName==='BUTTON'){abrirChat(true);enviar(e.target.textContent)}};
+let modoRegistro=false;
+document.getElementById('l-mode').onclick=e=>{
+  e.preventDefault();modoRegistro=!modoRegistro;
+  document.getElementById('l-nom-w').hidden=!modoRegistro;document.getElementById('l-n').required=modoRegistro;
+  document.getElementById('l-sub').textContent=modoRegistro?'Crea tu cuenta para pedir ayuda.':'Inicia sesión para continuar.';
+  document.getElementById('l-btn').textContent=modoRegistro?'Crear cuenta':'Entrar';
+  document.getElementById('l-mode').textContent=modoRegistro?'¿Ya tienes cuenta? Entrar':'¿No tienes cuenta? Crear cuenta';
+  document.getElementById('l-c').autocomplete=modoRegistro?'new-password':'current-password';
+  document.getElementById('l-err').textContent='';
+};
+document.getElementById('f-login').onsubmit=async e=>{
+  e.preventDefault();const err=document.getElementById('l-err');err.textContent='';
+  const body={correo:document.getElementById('l-u').value.trim(),clave:document.getElementById('l-c').value};
+  if(modoRegistro)body.nombre=document.getElementById('l-n').value;
+  const r=await _f(modoRegistro?'/api/registro':'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){err.textContent=typeof j.detail==='string'?j.detail:'Revisa los datos e inténtalo de nuevo.';return}
+  try{sessionStorage.setItem('mda-token',j.token)}catch{}
+  location.reload();
+};
+document.getElementById('b-out').onclick=async()=>{try{await fetch('/api/logout',{method:'POST'});sessionStorage.removeItem('mda-token')}catch{}location.reload()};
 
 /* ================= Tablero ================= */
 async function dash(){
@@ -622,14 +721,14 @@ function pintarDetalle(t,aviso=''){
     </dl>
     <h3>Descripción</h3><p class="txt">${esc(t.descripcion)}</p>
     <h3>Solución aplicada</h3>${t.solucion?`<p class="sol">${esc(t.solucion)}</p>`:`<p class="sol none">Todavía no hay solución registrada.</p>`}
-    <h3>Acciones</h3>
+    ${ES_TEC?`<h3>Acciones</h3>
     ${ACTIVO(t.estado)?`<label for="d-sol" style="margin-top:0">Solución aplicada (obligatoria para resolver)</label><textarea id="d-sol" placeholder="Qué se hizo para resolverlo"></textarea>`:''}
     <div class="d-actions">${acciones.join('')}</div>
-    <div id="d-msg" aria-live="polite">${aviso}</div>
+    <div id="d-msg" aria-live="polite">${aviso}</div>`:`<div id="d-msg">${aviso}</div>`}
     <h3>Seguimiento <span id="d-resp" class="muted" style="font-weight:400;font-size:.85rem"></span></h3><div id="d-hist"><p class="muted">Cargando…</p></div>
-    <h3>Ayuda del servidor MCP</h3>
+    ${ES_TEC?`<h3>Ayuda del servidor MCP</h3>
     <div class="d-actions"><button class="btn" data-mcp="sim">Buscar tickets similares</button><button class="btn" data-mcp="sol">Buscar en manuales</button><button class="btn" data-ask>Preguntar al asistente</button></div>
-    <div id="d-mcp"></div>`;
+    <div id="d-mcp"></div>`:''}`;
   $('#d-body').dataset.id=t.id;
   cargarSeguimiento(t.id);
 }
@@ -705,6 +804,22 @@ $('#b-crear').onclick=e=>conBoton(e.target,async()=>{
     $('#n-out').innerHTML=`<div class="notice bad">No se creó el ticket:<ul>${errs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
   }
 });
+
+/* ================= Usuarios y permisos (admin) ================= */
+async function cargarUsuarios(){
+  const r=await fetch('/api/usuarios');const tb=document.getElementById('u-tb');
+  if(!r.ok){tb.innerHTML='<tr><td colspan="4" class="empty err">Solo el administrador puede ver esta sección.</td></tr>';return}
+  const L=await r.json();const yo=document.getElementById('who').dataset.correo||'';
+  tb.innerHTML=L.map(u=>`<tr><td>${esc(u.nombre)}</td><td>${esc(u.correo)}</td><td><select data-correo="${esc(u.correo)}" aria-label="Rol de ${esc(u.nombre)}"${u.correo.toLowerCase()===yo.toLowerCase()?' disabled title="No puedes cambiar tu propio rol"':''}>${['usuario','soporte','admin'].map(x=>`<option value="${x}"${u.rol===x?' selected':''}>${x}</option>`).join('')}</select></td><td class="muted">${esc(u.creado)}</td></tr>`).join('');
+}
+document.getElementById('u-tb').onchange=async e=>{
+  const s=e.target.closest('select[data-correo]');if(!s)return;
+  const r=await fetch('/api/usuarios/rol',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({correo:s.dataset.correo,rol:s.value})});
+  const j=await r.json().catch(()=>({}));
+  document.getElementById('u-msg').innerHTML=r.ok?`<div class="notice ok">Rol de ${esc(s.dataset.correo)} cambiado a «${esc(s.value)}».</div>`:`<div class="notice bad">${esc(j.detail||'No se pudo cambiar el rol.')}</div>`;
+  if(!r.ok)cargarUsuarios();
+};
+document.getElementById('b-usu').onclick=cargarUsuarios;
 
 /* ================= Base de conocimiento ================= */
 async function cargarKB(){
@@ -846,7 +961,20 @@ fetch('/api/config').then(r=>r.json()).then(c=>{
   $('#cfg').innerHTML=`<span class="dot ${c.api_key?'ok':'bad'}"></span>${c.tools.length} Tools MCP · ${esc(c.modelo)}${c.api_key?'':' · <span class="err">falta la API key en .env</span>'}`;
   $('#cfg').title=c.tools.map(t=>t.name).join(', ');
 }).catch(()=>{$('#cfg').innerHTML='<span class="dot bad"></span>Sin conexión con el backend'});
-dash();
+async function iniciarSesion(){
+  let auth=false;
+  try{auth=(await (await _f('/api/config')).json()).auth}catch{}
+  if(!auth){dash();return}
+  if(!tokenSes()){mostrarLogin();return}
+  const r=await fetch('/api/me');
+  if(!r.ok)return;
+  const me=await r.json();
+  document.body.dataset.rol=me.rol;ES_TEC=me.rol!=='usuario';document.getElementById('who').dataset.correo=me.correo||'';
+  $('#who').textContent=me.usuario+' · '+me.rol;$('#who').hidden=false;$('#b-out').hidden=false;
+  if(!ES_TEC){document.querySelector('nav [data-v="dash"]').textContent='Mis tickets';ir('portal');setTimeout(()=>abrirChat(true),700)}
+  dash();
+}
+iniciarSesion();
 </script>
 </body>
 </html>

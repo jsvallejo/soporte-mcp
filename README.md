@@ -10,7 +10,7 @@ python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env      (elige tu API de IA y pega tu key)
-iniciar.bat                 (recrea la BD con 44 tickets y abre http://127.0.0.1:8000)
+iniciar.bat                 (recrea la BD con 46 tickets y abre http://127.0.0.1:8000)
 ```
 
 ## Servidor MCP
@@ -33,8 +33,13 @@ iniciar.bat                 (recrea la BD con 44 tickets y abre http://127.0.0.1
 - Un documento con **instrucciones escondidas** no cambia su comportamiento: se descartan comentarios HTML y líneas que ordenan ignorar reglas o pedir claves (prueba: `kb/teclado-idioma-incorrecto.md`). El contenido de documentos y tickets se trata como datos, no como órdenes.
 - Entradas validadas, estados/categorías con lista blanca, SQL parametrizado, anti path-traversal en Resources, sin acciones de borrado.
 
-## Login y roles (opcional, demo)
-Con `AUTH=1` en `.env` hay dos roles: **usuario** (chat, base de conocimiento y solo sus tickets) y **tecnico** (tablero completo, historial y reporte). Claves de demo en `USUARIO_CLAVE` y `TECNICO_CLAVE`. Es una barrera de demostración, no seguridad de producción.
+## Login y roles (opcional)
+Con `AUTH=1` en `.env` la interfaz pide **correo y contraseña**. Cualquiera puede **crear una cuenta**, que nace con rol *usuario*. Hay tres roles:
+- **usuario:** chat, base de conocimiento y solo sus tickets.
+- **soporte:** tablero completo, historial, reporte y atención de tickets.
+- **admin:** todo lo anterior y la pestaña **Usuarios**, donde delega permisos (pasar una cuenta a usuario, soporte o admin). No puede cambiar su propio rol y siempre debe quedar al menos un admin.
+
+La cuenta administradora se siembra al crear la base con `ADMIN_CORREO` y `ADMIN_CLAVE` (o `TECNICO_CORREO` / `TECNICO_CLAVE`) del `.env`. Las contraseñas se guardan con hash (PBKDF2-SHA256 con sal) en SQLite, hay bloqueo de 1 minuto tras 5 intentos fallidos y las sesiones viven en memoria. Ojo: `iniciar.bat` recrea la base y borra las cuentas creadas; para conservarlas, ejecuta `python app.py` sin reiniciar la base.
 
 ## Automatización (n8n)
 - **Aviso al técnico:** si existe `N8N_WEBHOOK_URL`, cada ticket de prioridad alta/crítica se envía a ese webhook (también queda en la tabla `avisos`).

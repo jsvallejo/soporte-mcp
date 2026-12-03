@@ -92,7 +92,11 @@ SECRETO = re.compile(r"(?i)(contrase[ñn]a|clave|password|pin)(\s+(?:actual|nuev
 def sistema(msgs):
     """Prompt de sistema; si el último mensaje trata de contraseñas se refuerza la regla de escalamiento."""
     ultimo = next((m["content"] for m in reversed(msgs) if m["role"] == "user"), "")
-    return SYSTEM + ("\n" + ALERTA_CLAVES if CREDENCIALES.search(ultimo) else "")
+    extra = ("\n" + ALERTA_CLAVES) if CREDENCIALES.search(ultimo) else ""
+    if ROL.get() == "usuario":
+        extra += ("\nEl usuario actual NO es técnico: solo puedes mostrarle sus propios tickets. Si pregunta cuántos tickets hay en total, "
+                  "por estadísticas, o por tickets de otras personas, responde que no tienes acceso a esa información y ofrécele sus tickets.")
+    return SYSTEM + extra
 
 
 def sin_secretos(t):
@@ -101,30 +105,30 @@ def sin_secretos(t):
 
 # ---------------- Login y roles (demo) ----------------
 # AUTH=1 activa el login. Dos roles: "usuario" (chat, base de conocimiento, sus tickets) y
-# "tecnico" (tablero completo, historial, reporte). Es una barrera de demostración, no seguridad real.
+# "soporte" (tablero completo, historial, reporte) y "admin" (todo lo anterior + gestión de cuentas y roles). Cuentas con correo y contraseña (hash PBKDF2 en SQLite).
+# El registro público solo crea cuentas "usuario"; el técnico se crea con TECNICO_CORREO / TECNICO_CLAVE en .env.
 AUTH = os.environ.get("AUTH", "0") == "1"
-USUARIOS = {
-    "usuario": {"clave": os.environ.get("USUARIO_CLAVE", "demo-usuario"), "rol": "usuario"},
-    "tecnico": {"clave": os.environ.get("TECNICO_CLAVE", "demo-tecnico"), "rol": "tecnico"},
-}
 SESIONES: dict = {}
 TOOLS_USUARIO = {"buscar_incidentes_similares", "buscar_solucion", "leer_articulo", "clasificar_solicitud",
-                 "registrar_ticket", "consultar_ticket"}
+                 "registrar_ticket", "consultar_ticket", "listar_tickets"}
 ROL = contextvars.ContextVar("rol", default="tecnico")
 NOMBRE = contextvars.ContextVar("nombre", default="")
 
 
-def sesion(request: Request, solo_tecnico: bool = False):
-    """Devuelve {'usuario','rol'}. Con AUTH desactivado todos son técnico (comportamiento de siempre)."""
+def sesion(request: Request, solo_tecnico: bool = False, solo_admin: bool = False):
+    """Devuelve {'usuario','rol'}. Con AUTH desactivado todos son admin (comportamiento de siempre).
+    solo_tecnico: soporte o admin. solo_admin: solo el administrador."""
     if not AUTH:
-        return {"usuario": "", "rol": "tecnico"}
+        return {"usuario": "", "rol": "admin"}
     token = (request.headers.get("authorization") or "").replace("Bearer ", "").strip()
     ses = SESIONES.get(token)
     if not ses:
         raise HTTPException(401, "Inicia sesión para continuar.")
-    if solo_tecnico and ses["rol"] != "tecnico":
-        raise HTTPException(403, "Esta sección es solo para el técnico.")
-    ROL.set(ses["rol"]); NOMBRE.set(ses["usuario"])
+    if solo_admin and ses["rol"] != "admin":
+        raise HTTPException(403, "Esta sección es solo para el administrador.")
+    if solo_tecnico and ses["rol"] == "usuario":
+        raise HTTPException(403, "Esta sección es solo para el personal de soporte.")
+    ROL.set("usuario" if ses["rol"] == "usuario" else "tecnico"); NOMBRE.set(ses["usuario"])  # permisos de las Tools
     return ses
 
 
@@ -152,6 +156,8 @@ async def lifespan(app):
         E.session = await stack.enter_async_context(ClientSession(r, w))
         await E.session.initialize()
         E.tools = (await E.session.list_tools()).tools
+        db.init_db()
+        db.init_usuarios()
         yield
 
 
@@ -165,6 +171,8 @@ async def llamar_tool(nombre: str, args: dict):
             return {"error": "No tienes permiso para esa acción."}, 0
         if nombre == "registrar_ticket":
             args = {**args, "usuario": NOMBRE.get()}
+        if nombre == "listar_tickets":  # el usuario solo ve sus propios tickets
+            args = {**args, "solicitante": NOMBRE.get()}
     try:
         res = await E.session.call_tool(nombre, args)
         texto = res.content[0].text if res.content else "{}"
@@ -174,6 +182,10 @@ async def llamar_tool(nombre: str, args: dict):
             data = {"texto": texto}
         if res.isError:
             data = {"error": texto}
+        if ROL.get() == "usuario" and nombre == "buscar_incidentes_similares" and isinstance(data, dict):
+            for t in data.get("tickets", []):  # solo el problema y su solución: sin datos de otras personas
+                for k in ("solicitante", "responsable", "id", "ticket_id"):
+                    t.pop(k, None)
         if ROL.get() == "usuario" and nombre == "consultar_ticket" and isinstance(data, dict) \
                 and data.get("solicitante") and data["solicitante"] != NOMBRE.get():
             data = {"error": "Ese ticket no es tuyo."}  # cada usuario solo ve sus tickets
@@ -188,18 +200,82 @@ async def home():
 
 
 class LoginReq(BaseModel):
-    usuario: str
+    correo: str
     clave: str
+
+
+class RegistroReq(BaseModel):
+    nombre: str
+    correo: str
+    clave: str
+
+
+INTENTOS: dict = {}  # correo -> (fallos, bloqueado_hasta): frena la fuerza bruta
+CORREO_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _abrir_sesion(u):
+    token = secrets.token_urlsafe(24)
+    SESIONES[token] = {"usuario": u["nombre"], "correo": u["correo"], "rol": u["rol"]}
+    return {"token": token, "usuario": u["nombre"], "correo": u["correo"], "rol": u["rol"]}
 
 
 @app.post("/api/login")
 async def login(req: LoginReq):
-    u = USUARIOS.get(req.usuario.strip().lower())
-    if not u or not hmac.compare_digest(u["clave"], req.clave):
-        raise HTTPException(401, "Usuario o clave incorrectos.")
-    token = secrets.token_urlsafe(24)
-    SESIONES[token] = {"usuario": req.usuario.strip().lower(), "rol": u["rol"]}
-    return {"token": token, "usuario": req.usuario.strip().lower(), "rol": u["rol"]}
+    k = req.correo.strip().lower()
+    fallos, hasta = INTENTOS.get(k, (0, 0))
+    if hasta > time.time():
+        raise HTTPException(429, "Demasiados intentos. Espera un minuto e inténtalo de nuevo.")
+    u = db.verificar_usuario(req.correo, req.clave)
+    if not u:
+        fallos += 1
+        INTENTOS[k] = (fallos, time.time() + 60 if fallos >= 5 else 0)
+        raise HTTPException(401, "Correo o contraseña incorrectos.")
+    INTENTOS.pop(k, None)
+    return _abrir_sesion(u)
+
+
+@app.post("/api/registro")
+async def registro(req: RegistroReq):
+    nombre, correo = " ".join(req.nombre.split()), req.correo.strip().lower()
+    if not 2 <= len(nombre) <= 60:
+        raise HTTPException(400, "El nombre debe tener entre 2 y 60 caracteres.")
+    if not CORREO_RE.match(correo) or len(correo) > 120:
+        raise HTTPException(400, "Escribe un correo válido.")
+    if len(req.clave) < 8 or len(req.clave) > 100:
+        raise HTTPException(400, "La contraseña debe tener al menos 8 caracteres.")
+    if db.nombre_en_uso(nombre):
+        raise HTTPException(409, "Ese nombre ya está en uso. Usa otro (por ejemplo con tu apellido).")
+    ok, motivo = db.crear_usuario(nombre, correo, req.clave, "usuario")
+    if not ok:
+        raise HTTPException(409, motivo)
+    return _abrir_sesion({"nombre": nombre, "correo": correo, "rol": "usuario"})
+
+
+class RolReq(BaseModel):
+    correo: str
+    rol: str
+
+
+@app.get("/api/usuarios")
+async def usuarios(request: Request):
+    sesion(request, solo_admin=True)
+    return db.listar_usuarios()
+
+
+@app.post("/api/usuarios/rol")
+async def usuario_rol(req: RolReq, request: Request):
+    """El administrador delega permisos: usuario (común), soporte o admin."""
+    yo = sesion(request, solo_admin=True)
+    if req.correo.strip().lower() == (yo.get("correo") or "").lower():
+        raise HTTPException(400, "No puedes cambiar tu propio rol.")
+    ok, motivo = db.cambiar_rol(req.correo, req.rol)
+    if not ok:
+        raise HTTPException(400, motivo)
+    for s in SESIONES.values():  # el cambio aplica de inmediato a sus sesiones abiertas
+        if s.get("correo", "").lower() == req.correo.strip().lower():
+            s["rol"] = req.rol
+    return {"ok": True, "correo": req.correo, "rol": req.rol}
 
 
 @app.get("/api/me")

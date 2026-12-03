@@ -1,7 +1,18 @@
 """Base de datos SQLite de tickets de soporte (capa de datos)."""
-import sqlite3, os
+import sqlite3, os, hashlib, secrets
 from datetime import datetime, timedelta
 
+def _cargar_env():
+    """Lee el .env (para claves de demo y TICKETS_DB) aunque se ejecute `python db.py` solo."""
+    ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+    if os.path.isfile(ruta):
+        for linea in open(ruta, encoding="utf-8"):
+            if "=" in linea and not linea.strip().startswith("#"):
+                k, v = linea.strip().split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip().strip('"'))
+
+
+_cargar_env()
 DB_PATH = os.environ.get("TICKETS_DB") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "tickets.db")
 
 CATEGORIAS = ["hardware", "red", "software", "cuentas", "impresoras", "otro"]
@@ -107,6 +118,8 @@ SEED += [
  ("Programa de facturación se cierra", "El programa de facturación se cierra solo al emitir facturas y no puedo trabajar.", "software", "alta", "abierto", "Facturación", None),
  ("Servidor de archivos no responde", "Nadie en contabilidad puede abrir la carpeta del servidor de archivos.", "red", "critica", "abierto", "Contabilidad", None),
  ("Solicitud de instalación de Python", "Solicito instalar Python para las clases de programación.", "software", "baja", "abierto", "Usuario05", None),
+ ("Mi PC no enciende", "Mi computador no enciende desde esta mañana y no puedo trabajar.", "hardware", "alta", "abierto", "usuario", None),
+ ("La impresora del piso 2 no imprime", "La impresora del piso 2 no imprime y los trabajos quedan en cola.", "impresoras", "media", "cerrado", "usuario", "Se reinició la cola de impresión y se reinstaló el controlador."),
 ]
 
 
@@ -126,6 +139,96 @@ def _seed(con):
             con.execute("INSERT INTO ticket_notas (ticket_id,fecha,autor,estado,nota) VALUES (?,?,?,?,?)",
                         (tid, fs2, resp, "en_proceso" if e == "en_proceso" else e,
                          sol if sol else "Ticket tomado; en diagnóstico."))
+
+
+# ---------------- Usuarios (correo + contraseña con hash) ----------------
+def _hash(clave, sal_hex):
+    return hashlib.pbkdf2_hmac("sha256", clave.encode("utf-8"), bytes.fromhex(sal_hex), 200_000).hex()
+
+
+def init_usuarios():
+    """Crea la tabla de usuarios y, si está vacía, las dos cuentas de demostración (claves en .env)."""
+    con = conectar()
+    con.execute("""CREATE TABLE IF NOT EXISTS usuarios (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nombre TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        correo TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        sal TEXT NOT NULL,
+        clave_hash TEXT NOT NULL,
+        rol TEXT NOT NULL DEFAULT 'usuario',
+        creado TEXT NOT NULL)""")
+    if con.execute("SELECT COUNT(*) FROM usuarios").fetchone()[0] == 0:
+        for nombre, correo, clave, rol in [
+            ("Administrador", os.environ.get("ADMIN_CORREO") or os.environ.get("TECNICO_CORREO", "tecnico@mesa.local"),
+             os.environ.get("ADMIN_CLAVE") or os.environ.get("TECNICO_CLAVE", "demo-tecnico"), "admin"),
+            ("usuario", os.environ.get("USUARIO_CORREO", "usuario@mesa.local"), os.environ.get("USUARIO_CLAVE", "demo-usuario"), "usuario")]:
+            sal = secrets.token_hex(16)
+            con.execute("INSERT INTO usuarios (nombre,correo,sal,clave_hash,rol,creado) VALUES (?,?,?,?,?,?)",
+                        (nombre, correo, sal, _hash(clave, sal), rol, datetime.now().strftime("%Y-%m-%d %H:%M")))
+    con.execute("UPDATE usuarios SET rol='admin' WHERE rol='tecnico'")  # migración: el rol «tecnico» pasó a «admin»
+    con.commit()
+    con.close()
+
+
+ROLES = ["usuario", "soporte", "admin"]
+
+
+def listar_usuarios():
+    con = conectar()
+    filas = [dict(r) for r in con.execute("SELECT nombre, correo, rol, creado FROM usuarios ORDER BY id")]
+    con.close()
+    return filas
+
+
+def cambiar_rol(correo, rol):
+    """Devuelve (True, None) o (False, motivo). Siempre debe quedar al menos un administrador."""
+    if rol not in ROLES:
+        return False, f"Rol inválido. Usa: {', '.join(ROLES)}."
+    con = conectar()
+    u = con.execute("SELECT * FROM usuarios WHERE correo=?", (correo.strip(),)).fetchone()
+    if not u:
+        con.close()
+        return False, "No existe esa cuenta."
+    if u["rol"] == "admin" and rol != "admin" and con.execute("SELECT COUNT(*) FROM usuarios WHERE rol='admin'").fetchone()[0] <= 1:
+        con.close()
+        return False, "Debe quedar al menos un administrador."
+    con.execute("UPDATE usuarios SET rol=? WHERE correo=?", (rol, correo.strip()))
+    con.commit()
+    con.close()
+    return True, None
+
+
+def nombre_en_uso(nombre):
+    """El nombre identifica los tickets de cada persona: no puede repetirse ni coincidir con un solicitante existente."""
+    con = conectar()
+    r = con.execute("SELECT 1 FROM usuarios WHERE nombre=? UNION SELECT 1 FROM tickets WHERE lower(solicitante)=lower(?)",
+                    (nombre, nombre)).fetchone()
+    con.close()
+    return bool(r)
+
+
+def crear_usuario(nombre, correo, clave, rol="usuario"):
+    """Devuelve (True, None) o (False, motivo)."""
+    con = conectar()
+    try:
+        sal = secrets.token_hex(16)
+        con.execute("INSERT INTO usuarios (nombre,correo,sal,clave_hash,rol,creado) VALUES (?,?,?,?,?,?)",
+                    (nombre, correo, sal, _hash(clave, sal), rol, datetime.now().strftime("%Y-%m-%d %H:%M")))
+        con.commit()
+        return True, None
+    except sqlite3.IntegrityError:
+        return False, "Ese correo o ese nombre ya está registrado."
+    finally:
+        con.close()
+
+
+def verificar_usuario(correo, clave):
+    con = conectar()
+    r = con.execute("SELECT * FROM usuarios WHERE correo=?", (correo.strip(),)).fetchone()
+    con.close()
+    if r and secrets.compare_digest(_hash(clave, r["sal"]), r["clave_hash"]):
+        return {"nombre": r["nombre"], "correo": r["correo"], "rol": r["rol"]}
+    return None
 
 
 def guardar_mensaje(rol, contenido, herramientas=None):
@@ -150,4 +253,5 @@ if __name__ == "__main__":
             if os.path.exists(f):
                 os.remove(f)
     init_db()
+    init_usuarios()
     print("Base de datos lista:", DB_PATH)
