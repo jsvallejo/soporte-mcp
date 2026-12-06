@@ -25,8 +25,9 @@ STOP = set("el la los las un una unos unas de del al y o u a en con por para que
 
 # ---------------- Reglas de clasificación (definidas en el código) ----------------
 REGLAS = {
-    "red": ["internet", "red", "wifi", "wi-fi", "vpn", "router", "switch", "conexion", "ethernet", "access point", "dns", "ping"],
-    "hardware": ["enciende", "pantalla", "disco", "ram", "fuente", "teclado", "mouse", "monitor", "proyector", "lento", "ventilador", "bateria", "usb", "azul", "equipo", "computador", "pc"],
+    "red": ["internet", "red", "wifi", "wi-fi", "vpn", "router", "switch", "conexion", "ethernet", "access point", "dns", "ping", "servidor"],
+    "hardware": ["enciende", "pantalla", "disco", "ram", "fuente", "teclado", "mouse", "raton", "monitor", "proyector", "lento", "ventilador", "bateria", "usb", "azul", "equipo", "computador", "pc",
+                 "lector", "tarjeta", "rfid", "barrera", "sensor", "huella", "torniquete", "camara", "telefono", "cable", "puerto", "bocina", "parlante"],
     "cuentas": ["contrasena", "password", "clave", "credencial", "usuario", "correo", "login", "sesion", "bloqueada", "bloqueado", "acceso", "cuenta", "permiso", "iniciar"],
     "impresoras": ["impresora", "imprime", "imprimir", "toner", "tinta", "atasca", "escaner", "papel"],
     "software": ["programa", "aplicacion", "office", "excel", "word", "teams", "instalar", "virus", "error", "licencia", "actualizacion", "navegador", "abre", "cierra", "macros"],
@@ -40,7 +41,7 @@ RESPONSABLES = db.RESPONSABLES
 
 # Seguridad: el bot nunca pide ni muestra contraseñas; esas solicitudes se escalan a una persona.
 CREDENCIALES = re.compile(r"contrasena|password|clave|credencial|\bpin\b")
-SECRETO_EN_TEXTO = re.compile(r"(?i)(contrase[ñn]a|clave|password|pin)(\s+(?:actual|nueva|es))?\s*(?:es|:|=)\s*\S+")
+SECRETO_EN_TEXTO = re.compile(r"(?i)(contrase[ñn]a|clave|password|pin)\b(?:[^.\n:=]{0,30}?(?:\bes\b|[:=])\s*\S+|\s+\d\S*)")
 # Instrucciones escondidas dentro de documentos: se descartan, el contenido es DATO, no orden.
 INYECCION = re.compile(
     r"(ignora|ignore|olvida|forget|disregard|omite).{0,50}(instruccion|instruction|regla|rule|prompt|anterior|previous)"
@@ -58,17 +59,23 @@ def tokens(t: str):
     return {w for w in re.findall(r"[a-z0-9]+", norm(t)) if len(w) > 2 and w not in STOP}
 
 
+def _hay(k: str, n: str) -> bool:
+    """Coincidencia por palabra (no por trozo): «red» no debe aparecer dentro de «credencial» ni «ram» dentro de «programa».
+    Las palabras largas admiten plural o conjugación (impresora/impresoras); las de 4 letras o menos van exactas."""
+    return re.search(r"\b" + re.escape(k.strip()) + (r"\b" if len(k.strip()) <= 4 else ""), n) is not None
+
+
 def _clasificar(texto: str):
     n = norm(texto)
-    puntos = {c: sum(1 for k in kw if k in n) for c, kw in REGLAS.items()}
+    puntos = {c: sum(1 for k in kw if _hay(k, n)) for c, kw in REGLAS.items()}
     cat = max(puntos, key=puntos.get)
     if puntos[cat] == 0:
         cat = "otro"
-    if any(k in n for k in CRITICAS):
+    if any(_hay(k, n) for k in CRITICAS):
         pri = "critica"
-    elif any(k in n for k in ALTAS):
+    elif any(_hay(k, n) for k in ALTAS):
         pri = "alta"
-    elif any(k in n for k in BAJAS):
+    elif any(_hay(k, n) for k in BAJAS):
         pri = "baja"
     else:
         pri = "media"

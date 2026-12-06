@@ -86,7 +86,7 @@ SYSTEM = (
 ALERTA_CLAVES = ("[Aviso del sistema] El último mensaje del usuario trata de contraseñas o claves. Aplica la regla de seguridad: "
                  "no pidas ni muestres claves; llama a clasificar_solicitud y escala a una persona registrando un ticket.")
 CREDENCIALES = re.compile(r"contrase[ñn]a|password|\bclave|credencial|\bpin\b", re.I)
-SECRETO = re.compile(r"(?i)(contrase[ñn]a|clave|password|pin)(\s+(?:actual|nueva|es))?\s*(?:es|:|=)\s*\S+")
+SECRETO = re.compile(r"(?i)(contrase[ñn]a|clave|password|pin)\b(?:[^.\n:=]{0,30}?(?:\bes\b|[:=])\s*\S+|\s+\d\S*)")
 
 
 def sistema(msgs):
