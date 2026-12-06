@@ -198,6 +198,21 @@ def cambiar_rol(correo, rol):
     return True, None
 
 
+def cambiar_clave(correo, nueva):
+    """El administrador restablece la contraseña de una cuenta. Devuelve (True, None) o (False, motivo)."""
+    if len(nueva or "") < 8:
+        return False, "La contraseña debe tener al menos 8 caracteres."
+    con = conectar()
+    if not con.execute("SELECT 1 FROM usuarios WHERE correo=?", (correo.strip(),)).fetchone():
+        con.close()
+        return False, "No existe esa cuenta."
+    sal = secrets.token_hex(16)
+    con.execute("UPDATE usuarios SET sal=?, clave_hash=? WHERE correo=?", (sal, _hash(nueva, sal), correo.strip()))
+    con.commit()
+    con.close()
+    return True, None
+
+
 def nombre_en_uso(nombre):
     """El nombre identifica los tickets de cada persona: no puede repetirse ni coincidir con un solicitante existente."""
     con = conectar()

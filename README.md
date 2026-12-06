@@ -41,6 +41,9 @@ Con `AUTH=1` en `.env` la interfaz pide **correo y contraseña**. Cualquiera pue
 
 La cuenta administradora se siembra al crear la base con `ADMIN_CORREO` y `ADMIN_CLAVE` (o `TECNICO_CORREO` / `TECNICO_CLAVE`) del `.env`. Las contraseñas se guardan con hash (PBKDF2-SHA256 con sal) en SQLite, hay bloqueo de 1 minuto tras 5 intentos fallidos y las sesiones viven en memoria. Ojo: `iniciar.bat` recrea la base y borra las cuentas creadas; para conservarlas, ejecuta `python app.py` sin reiniciar la base.
 
+## Editor de la base de conocimiento
+Soporte y admin pueden **crear y editar manuales y FAQ** desde la pestaña *Base de conocimiento* (Markdown, se guarda en `kb/`). El asistente los usa de inmediato, sin reiniciar. Desde *Redactar artículo* (tras resolver un ticket) hay un botón para **guardar en la base de conocimiento**. Solo el admin puede eliminar (el artículo pasa a `kb/_papelera/`). Se rechazan nombres peligrosos, comentarios HTML, instrucciones dirigidas al asistente y contraseñas (se tapan). El usuario normal no ve la base de conocimiento: el asistente le da los pasos de su problema.
+
 ## Automatización (n8n)
 - **Aviso al técnico:** si existe `N8N_WEBHOOK_URL`, cada ticket de prioridad alta/crítica se envía a ese webhook (también queda en la tabla `avisos`).
 - **Reporte diario:** `GET /api/reporte-diario` devuelve los tickets abiertos por prioridad (con sesión de técnico o cabecera `X-API-Key` = `N8N_API_KEY`).
