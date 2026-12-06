@@ -53,18 +53,19 @@ h1,h2,h3,h4{margin:0;line-height:1.25}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* ---------- Header ---------- */
-header{display:flex;align-items:center;gap:1.25rem;padding:.6rem 1.25rem;background:var(--surf);border-bottom:1px solid var(--line)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.25rem;padding:.6rem 1.25rem;background:var(--surf);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:.6rem}
 .brand-mark{width:2rem;height:2rem;border-radius:8px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;overflow:hidden;flex:none}
 .brand-mark i:nth-child(1){background:var(--c-critica)}.brand-mark i:nth-child(2){background:var(--c-alta)}
 .brand-mark i:nth-child(3){background:var(--c-media)}.brand-mark i:nth-child(4){background:var(--c-baja)}
-.brand h1{font-size:1.15rem;font-weight:700;letter-spacing:-.01em}
-.brand small{display:block;font-size:.75rem;color:var(--mut);font-weight:500}
+.brand h1{white-space:nowrap;font-size:1.15rem;font-weight:700;letter-spacing:-.01em}
+.brand small{white-space:nowrap;display:block;font-size:.75rem;color:var(--mut);font-weight:500}
 nav{display:flex;gap:.25rem}
-nav button{background:none;border:0;color:var(--mut);padding:.5rem .85rem;border-radius:var(--r-sm);cursor:pointer;font-weight:500}
+nav button{white-space:nowrap;background:none;border:0;color:var(--mut);padding:.5rem .85rem;border-radius:var(--r-sm);cursor:pointer;font-weight:500}
 nav button:hover{color:var(--ink);background:var(--surf2)}
 nav button[aria-selected="true"]{color:var(--ac);background:var(--ac-soft)}
-.hdr-right{margin-left:auto;display:flex;align-items:center;gap:.5rem}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
+#who{white-space:nowrap}
 .status{display:flex;align-items:center;gap:.45rem;font-size:.8rem;color:var(--mut);padding:.3rem .7rem;border:1px solid var(--line);border-radius:99px;white-space:nowrap}
 .dot{width:.55rem;height:.55rem;border-radius:50%;background:var(--mut);flex:none}
 .dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
@@ -319,17 +320,171 @@ body.chat-open #bot .cerrar-x{display:grid}
   #saludo{right:1.25rem;bottom:6.6rem}
 }
 
-/* ===== Login y roles ===== */
-#login{position:fixed;inset:0;z-index:200;background:var(--bg);display:none;align-items:center;justify-content:center;padding:1rem}
-#login.on{display:flex}
-#login .card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:1.6rem;width:min(24rem,100%)}
-#login h2{margin:0 0 .2rem}#login p{margin:.2rem 0 1rem;color:var(--mut)}
-#login label{display:block;margin:.7rem 0 .25rem;font-weight:600}
-#login input{width:100%;padding:.6rem .7rem;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surf2);color:var(--ink);font:inherit}
-#login .btn{width:100%;margin-top:1rem;padding:.65rem}
-#login .err{color:var(--bad);min-height:1.2rem;margin-top:.5rem}
-#login small{display:block;margin-top:.8rem;color:var(--mut)}
+/* ===== Entrada: dos ingresos (Usuario / Técnico) ===== */
+#login{position:fixed;inset:0;z-index:200;background:var(--bg);display:none;overflow:auto}
+#login.on{display:grid;grid-template-columns:minmax(24rem,44%) minmax(0,1fr)}
+/* Panel de marca: siempre oscuro, con la cola de tickets como ilustración */
+.e-hero{--h-ink:#E8EEF4;--h-mut:#9DAEC0;--h-crit:#FF5C5C;--h-alta:#FF9640;--h-media:#F2C94C;--h-baja:#5CC97B;
+  position:relative;overflow:hidden;display:flex;flex-direction:column;padding:2.6rem 3rem 2.2rem 3.4rem;color:var(--h-ink);
+  background:
+    radial-gradient(38rem 28rem at -10% 115%,rgba(255,92,92,.22),transparent 60%),
+    radial-gradient(34rem 26rem at 115% -10%,rgba(90,169,245,.28),transparent 60%),
+    radial-gradient(rgba(255,255,255,.06) 1px,transparent 1.2px) 0 0/22px 22px,
+    linear-gradient(160deg,#10223A 0%,#0B1726 55%,#08121D 100%)}
+.e-hero::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:linear-gradient(180deg,var(--h-crit) 0 25%,var(--h-alta) 25% 50%,var(--h-media) 50% 75%,var(--h-baja) 75%)}
+.e-brand{display:flex;align-items:center;gap:.75rem}
+.e-brand .brand-mark{width:2.6rem;height:2.6rem;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.e-brand b{display:block;font-size:1.25rem;letter-spacing:-.01em}
+.e-brand span{color:var(--h-mut);font-size:.88rem}
+.e-copy .e-titulo{color:var(--h-ink);font-size:2.55rem;line-height:1.08;font-weight:700;letter-spacing:-.03em;margin:2.6rem 0 .9rem;max-width:16ch}
+.e-copy p{margin:0;color:var(--h-mut);max-width:40ch;line-height:1.6}
+.e-cola{flex:1;min-height:15rem;margin:2rem -.4rem 1.6rem;position:relative;overflow:hidden;
+  -webkit-mask-image:linear-gradient(transparent,#000 14%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 82%,transparent)}
+.e-cola .pista{animation:cola 42s linear infinite}
+.e-cola:hover .pista{animation-play-state:paused}
+@keyframes cola{to{transform:translateY(-50%)}}
+.tk-card{display:grid;grid-template-columns:3.6rem minmax(0,1fr) auto;align-items:center;gap:.25rem .8rem;margin:0 .4rem .65rem;padding:.75rem .95rem;
+  border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-left:4px solid var(--c);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.tk-card .n{font-family:var(--mono);font-size:.78rem;color:var(--h-mut);grid-row:span 2}
+.tk-card .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-card .p{font-size:.72rem;font-weight:700;padding:.12rem .5rem;border-radius:99px;color:#0B1726;background:var(--c);justify-self:end}
+.tk-card .r{font-size:.8rem;color:var(--h-mut);display:flex;gap:.6rem;align-items:center;min-width:0}
+.tk-card .r span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-card .s{font-size:.72rem;color:var(--h-mut);justify-self:end;white-space:nowrap}
+.tk-card .av{display:inline-flex;align-items:center;gap:.25rem;color:var(--h-alta);font-weight:600;flex:none}
+.tk-card .av svg{width:.8rem;height:.8rem;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;animation:campana 2.4s ease-in-out infinite;transform-origin:50% 10%}
+@keyframes campana{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(16deg)}84%{transform:rotate(-12deg)}92%{transform:rotate(6deg)}}
+.e-estado{display:inline-flex;align-items:center;gap:.5rem;align-self:flex-start;font-size:.82rem;color:var(--h-mut);padding:.35rem .8rem;border:1px solid rgba(255,255,255,.12);border-radius:99px;background:rgba(255,255,255,.04)}
+.e-estado .dot{background:var(--h-mut)}.e-estado .dot.ok{background:var(--h-baja);box-shadow:0 0 0 4px rgba(92,201,123,.18)}.e-estado .dot.bad{background:var(--h-crit)}
+/* Lado del formulario */
+.e-main{display:grid;place-items:center;padding:3rem 2.5rem;min-width:0;
+  background:radial-gradient(30rem 20rem at 100% 100%,color-mix(in srgb,var(--ac) 7%,transparent),transparent 70%),var(--bg)}
+.entrada{width:min(25rem,100%)}
+#f-login{background:var(--surf);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:1.9rem 1.8rem 1.6rem}
+#f-login .f-head{display:flex;align-items:center;gap:.8rem;margin-bottom:.35rem}
+#f-login .f-head .ico{width:2.8rem;height:2.8rem;border-radius:12px;display:grid;place-items:center;background:var(--ac);flex:none}
+#f-login .f-head svg{width:2.2rem;height:2.2rem}
+#f-login h2{margin:0;font-size:1.45rem;letter-spacing:-.015em}
+#f-login p{margin:.2rem 0 .3rem;color:var(--mut);font-size:.9rem}
+#f-login label{display:block;margin:.85rem 0 .3rem;font-weight:600;color:var(--ink)}
+#f-login input{width:100%;padding:.65rem .75rem;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surf2);color:var(--ink);font:inherit}
+#f-login input:focus{border-color:var(--ac)}
+#f-login .btn.pri{width:100%;margin-top:1.15rem;padding:.75rem}
+#f-login .err{color:var(--bad);min-height:1.2rem;margin-top:.6rem;font-size:.9rem}
+#f-login small{display:block;margin-top:.7rem;color:var(--mut);font-size:.85rem}
+#f-login a{color:var(--ac);font-weight:600;text-decoration:none}#f-login a:hover{text-decoration:underline}
+.l-roles{margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--line);display:grid;gap:.45rem;font-size:.85rem;color:var(--mut)}
+.l-roles div{display:flex;gap:.55rem;align-items:baseline}
+.l-roles i{width:.55rem;height:.55rem;border-radius:50%;flex:none}
+.l-roles b{color:var(--ink);font-weight:600}
+body:has(#login.on){overflow:hidden}
+/* Selector de perfil (solo cuentas con permisos de soporte o admin) */
+.perfil-sw{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:99px;background:var(--surf2)}
+.perfil-sw button{border:0;background:none;color:var(--mut);padding:.28rem .75rem;border-radius:99px;font-size:.82rem;font-weight:600;cursor:pointer}
+.perfil-sw button:hover{color:var(--ink)}
+.perfil-sw button[aria-pressed="true"]{background:var(--surf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+#vista-bar{display:flex;align-items:center;justify-content:center;gap:.8rem;flex-wrap:wrap;padding:.45rem 1rem;background:var(--ac-soft);color:var(--ink);font-size:.88rem;border-bottom:1px solid var(--line)}
+#vista-bar button{background:none;border:1px solid var(--ac);color:var(--ac);border-radius:99px;padding:.15rem .7rem;font-weight:600;cursor:pointer;font-size:.82rem}
 #who{color:var(--mut);font-size:.85rem;margin-right:.4rem}
+#b-theme{display:grid;place-items:center;width:2.15rem;height:2.15rem;padding:0}
+#b-theme svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== Responsable y avisos ===== */
+td.resp{min-width:9rem}
+td.resp .nom{display:block;font-size:.9rem}
+.aviso{display:inline-flex;align-items:center;gap:.3rem;margin-top:.25rem;padding:.1rem .5rem;border-radius:99px;font-size:.75rem;font-weight:600;border:1px solid var(--c-alta);color:var(--c-alta-ink);background:var(--c-alta-bg);cursor:pointer}
+.aviso.esc{border-color:var(--ac);color:var(--ac);background:var(--ac-soft)}
+.aviso svg{width:.85rem;height:.85rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.avisos-rec{margin-top:1rem;padding-top:.9rem;border-top:1px solid var(--line)}
+.avisos-rec h3{font-size:.9rem;font-weight:600;margin:0 0 .5rem;display:flex;align-items:center;gap:.4rem}
+.avisos-rec h3 svg{width:1rem;height:1rem;fill:none;stroke:var(--c-alta);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.av-item{display:flex;gap:.6rem;align-items:baseline;flex-wrap:wrap;padding:.45rem .6rem;border-radius:var(--r-sm);border-left:4px solid var(--c-alta);background:var(--surf2);margin:.35rem 0;cursor:pointer;width:100%;text-align:left;border-top:0;border-right:0;border-bottom:0;color:var(--ink);font:inherit}
+.av-item:hover{background:var(--ac-soft)}
+.av-item.esc{border-left-color:var(--ac)}
+.av-item .para{font-weight:600}
+.av-item .cuando{color:var(--mut);font-size:.8rem;margin-left:auto}
+.chip.n8n{border-color:var(--ok);color:var(--ok)}
+.d-avisos .av-item{cursor:default}
+
+/* ===== Prioridades y reporte diario ===== */
+.pol-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1rem;margin-bottom:1rem;align-items:start}
+.pol-grid>.box{margin-bottom:0}
+.uri{font-family:var(--mono);font-size:.78rem;color:var(--mut)}
+.niveles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:.9rem 0}
+.nivel{border:1px solid var(--line);border-top:6px solid var(--nc);border-radius:var(--r-sm);padding:.75rem .85rem;background:var(--surf);transition:box-shadow .2s,transform .2s}
+.nivel.match{box-shadow:0 0 0 3px var(--nc);transform:translateY(-2px)}
+.nivel h4{margin:0 0 .3rem;font-size:1.05rem;display:flex;align-items:center;gap:.5rem}
+.nivel p{margin:0 0 .5rem;color:var(--mut);font-size:.9rem}
+.nivel .kws{display:flex;flex-wrap:wrap;gap:.3rem}
+.kw{font-size:.75rem;padding:.08rem .45rem;border-radius:4px;background:var(--nb);color:var(--ni)}
+.nivel-critica{--nc:var(--c-critica);--nb:var(--c-critica-bg);--ni:var(--c-critica-ink)}
+.nivel-alta{--nc:var(--c-alta);--nb:var(--c-alta-bg);--ni:var(--c-alta-ink)}
+.nivel-media{--nc:var(--c-media);--nb:var(--c-media-bg);--ni:var(--c-media-ink)}
+.nivel-baja{--nc:var(--c-baja);--nb:var(--c-baja-bg);--ni:var(--c-baja-ink)}
+.pol-extra h4{font-size:1rem;margin:1rem 0 .3rem}
+.pol-extra ul{margin:.2rem 0;padding-left:1.2rem}
+#pol-q{min-height:5rem}
+.cls-res{margin-top:.8rem;padding:.8rem;border-radius:var(--r-sm);background:var(--surf2)}
+.cls-res .big{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-size:1.05rem}
+.rep-head{display:flex;align-items:flex-end;gap:1.5rem;flex-wrap:wrap;padding:.4rem 0 1rem;border-bottom:1px solid var(--line)}
+.rep-head .tot b{display:block;font-size:2.4rem;line-height:1;font-variant-numeric:tabular-nums}
+.rep-head .tot span{color:var(--mut);font-size:.85rem}
+.rep-head .por{display:flex;gap:.5rem;flex-wrap:wrap}
+.rep-head .fecha{margin-left:auto;color:var(--mut);font-size:.85rem;text-align:right}
+.rep-grupo{margin-top:1rem}
+.rep-grupo h3{font-size:1rem;margin:0 0 .4rem;display:flex;gap:.5rem;align-items:baseline}
+.rep-grupo h3 small{color:var(--mut);font-weight:400}
+.rep-row{display:grid;grid-template-columns:4.2rem minmax(0,1fr) 6rem 6.5rem 6rem;gap:.6rem;align-items:center;padding:.45rem .5rem;border-radius:var(--r-sm);cursor:pointer;border-left:4px solid var(--nc,var(--line))}
+.rep-row:hover{background:var(--surf2)}
+.rep-row .n{color:var(--mut);font-variant-numeric:tabular-nums}
+.rep-row .prio{justify-self:start}
+.rep-row .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rep-row .w{color:var(--mut);font-size:.85rem}
+
+/* ===== Artículo propuesto ===== */
+.notice.idea{background:var(--c-media-bg);color:var(--ink);border-left:4px solid var(--c-media)}
+.notice.idea b{display:block;margin-bottom:.2rem}
+.notice.idea p{margin:.2rem 0 .6rem}
+.msg .notice.idea{margin:.6rem 0 0;font-size:.9rem}
+
+.pager{display:flex;align-items:center;justify-content:space-between;gap:.8rem 1.5rem;flex-wrap:wrap;margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--line);font-size:.88rem}
+.pg-info{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;color:var(--mut)}
+.pg-info b{color:var(--ink);font-variant-numeric:tabular-nums}
+.pg-info label{display:flex;align-items:center;gap:.4rem;margin:0;font-size:.88rem;font-weight:400}
+.pg-info select{padding:.25rem .4rem}
+.pg-btns{display:flex;align-items:center;gap:.3rem}
+.pg-btns button{min-width:2.2rem;height:2.2rem;padding:0 .6rem;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surf);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
+.pg-btns button:hover:not([disabled]){border-color:var(--ac);color:var(--ac)}
+.pg-btns button[aria-current="page"]{background:var(--ac);border-color:var(--ac);color:var(--ac-ink);font-weight:600}
+.pg-btns button[disabled]{opacity:.45;cursor:default}
+.pg-btns .gap{color:var(--mut);padding:0 .15rem}
+.tbl-wrap{position:relative}  /* contiene los textos .sr (absolutos) para que no ensanchen la página en móvil */
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.grid3>.box{margin-bottom:0}
+.grid3 .bar{grid-template-columns:minmax(5rem,9rem) 1fr 2rem}
+.grid3 .bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-rol="usuario"] .solo-tec,body[data-rol="usuario"] nav button[data-v="pol"]{display:none!important}
+@media (max-width:1250px){.grid3{grid-template-columns:1fr 1fr}.grid3>.box:last-child{grid-column:1/-1}}
+@media (max-width:1100px){.e-copy .e-titulo{font-size:2.1rem}}
+@media (max-width:860px){
+  #login.on{grid-template-columns:1fr;grid-auto-rows:max-content;align-content:start}
+  .e-hero{padding:1.4rem 1.4rem 1.5rem 1.8rem}
+  .e-copy p{font-size:.92rem}
+  .e-copy .e-titulo{font-size:1.7rem;margin:1.2rem 0 .5rem}
+  .e-cola{display:none}
+  .e-estado{margin-top:1rem}
+  .e-main{padding:1.6rem 1rem 2.5rem;place-items:start center}
+}
+@media (max-width:800px){
+  .pol-grid,.niveles,.grid3{grid-template-columns:1fr}
+  .grid3>.box:last-child{grid-column:auto}
+  .rep-row{grid-template-columns:4rem minmax(0,1fr) 5.5rem}
+  .rep-row .es,.rep-row .w{display:none}
+  .entrada h2{font-size:1.5rem}
+  nav{max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .hdr-right{flex-wrap:wrap}
+}
+.msg h4{font-size:1rem;margin:.7rem 0 .25rem}.msg h4:first-child{margin-top:0}
 .portal{text-align:center;padding:2.2rem 1.2rem}
 .portal h2{font-size:1.6rem;margin:0 0 .4rem}
 .portal p{color:var(--mut);max-width:38rem;margin:.2rem auto 1.2rem}
@@ -343,17 +498,39 @@ body[data-rol="usuario"] [data-tomar],body[data-rol="usuario"] #b-tools,body[dat
 </head>
 <body>
 <div id="login" role="dialog" aria-modal="true" aria-labelledby="l-t">
-  <form class="card" id="f-login" autocomplete="on">
-    <h2 id="l-t">Mesa de Ayuda</h2>
-    <p id="l-sub">Inicia sesión para continuar.</p>
-    <div id="l-nom-w" hidden><label for="l-n">Nombre</label><input id="l-n" autocomplete="name" placeholder="Ej. Ana Pérez"></div>
-    <label for="l-u">Correo</label><input id="l-u" type="email" autocomplete="email" required autofocus placeholder="tucorreo@empresa.com">
-    <label for="l-c">Contraseña</label><input id="l-c" type="password" autocomplete="current-password" required minlength="8">
-    <div class="err" id="l-err" role="alert"></div>
-    <button class="btn pri" type="submit" id="l-btn">Entrar</button>
-    <small><a href="#" id="l-mode">¿No tienes cuenta? Crear cuenta</a></small>
-    <small>La cuenta nueva es de usuario (chat y sus tickets). El técnico lo crea el administrador.</small>
-  </form>
+  <aside class="e-hero">
+    <div class="e-brand">
+      <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div><b>Mesa de Ayuda</b><span>Soporte técnico con MCP</span></div>
+    </div>
+    <div class="e-copy">
+      <p class="e-titulo">Cada falla, atendida a tiempo.</p>
+      <p>El asistente busca primero una solución conocida. Si no la hay, abre el ticket, lo clasifica por prioridad y avisa al técnico responsable.</p>
+    </div>
+    <div class="e-cola" aria-hidden="true"><div class="pista" id="e-pista"></div></div>
+    <div class="e-estado" id="e-estado"><span class="dot"></span>Conectando con el servidor MCP…</div>
+  </aside>
+
+  <div class="e-main">
+  <div class="entrada">
+    <form id="f-login" autocomplete="on" aria-labelledby="l-t">
+      <div class="f-head"><span class="ico" id="l-ico" aria-hidden="true"></span><h2 id="l-t">Iniciar sesión</h2></div>
+      <p id="l-desc">Entra con tu correo. El panel se adapta a los permisos de tu cuenta.</p>
+      <div id="l-nom-w" hidden><label for="l-n">Nombre</label><input id="l-n" autocomplete="name" placeholder="Ej. Ana Pérez"></div>
+      <label for="l-u">Correo</label><input id="l-u" type="email" autocomplete="email" required placeholder="tucorreo@empresa.com">
+      <label for="l-c">Contraseña</label><input id="l-c" type="password" autocomplete="current-password" required minlength="8">
+      <div class="err" id="l-err" role="alert"></div>
+      <button class="btn pri" type="submit" id="l-btn">Entrar</button>
+      <small><a href="#" id="l-mode">¿No tienes cuenta? Crear cuenta</a></small>
+      <small id="l-nota" hidden></small>
+      <div class="l-roles" id="l-roles">
+        <div><i style="background:var(--ac)"></i><span><b>Usuario:</b> chat, base de conocimiento y sus tickets.</span></div>
+        <div><i style="background:var(--c-alta)"></i><span><b>Soporte:</b> tablero completo, prioridades y reporte diario.</span></div>
+        <div><i style="background:var(--c-critica)"></i><span><b>Admin:</b> todo lo anterior y la gestión de cuentas.</span></div>
+      </div>
+    </form>
+  </div>
+  </div>
 </div>
 
 <header>
@@ -366,16 +543,20 @@ body[data-rol="usuario"] [data-tomar],body[data-rol="usuario"] #b-tools,body[dat
     <button role="tab" data-v="dash" aria-selected="true">Tablero</button>
     <button role="tab" data-v="nuevo" aria-selected="false">Nuevo ticket</button>
     <button role="tab" data-v="hist" aria-selected="false">Historial</button>
+    <button role="tab" data-v="pol" aria-selected="false">Prioridades</button>
     <button role="tab" data-v="kb" aria-selected="false">Base de conocimiento</button>
     <button role="tab" data-v="usuarios" aria-selected="false">Usuarios</button>
   </nav>
   <div class="hdr-right">
-    <span id="who" hidden></span><button class="icon-btn" id="b-out" hidden>Salir</button>
+    <span id="who" hidden></span>
+    <div class="perfil-sw" id="perfil-sw" role="group" aria-label="Cambiar de perfil" hidden><button type="button" data-vista="tecnico" id="sw-tec">Soporte</button><button type="button" data-vista="usuario">Usuario</button></div>
+    <button class="icon-btn" id="b-out" hidden>Salir</button>
     <div class="status" id="cfg"><span class="dot"></span>Conectando con el servidor MCP…</div>
     <button class="icon-btn" id="b-size" title="Cambiar tamaño de texto (para proyector)" aria-pressed="false">A+</button>
-    <button class="icon-btn" id="b-theme" title="Cambiar entre tema claro y oscuro">Tema oscuro</button>
+    <button class="icon-btn" id="b-theme" title="Cambiar a tema oscuro" aria-label="Cambiar a tema oscuro"></button>
   </div>
 </header>
+<div id="vista-bar" role="status" hidden></div>
 
 <main>
 <div id="vistas">
@@ -417,29 +598,33 @@ body[data-rol="usuario"] [data-tomar],body[data-rol="usuario"] #b-tools,body[dat
         </div>
       </div>
       <div class="stats" id="stats"></div>
+      <div class="avisos-rec solo-tec" id="avisos-rec" hidden></div>
     </div>
 
-    <div class="grid2" style="margin-bottom:1rem">
+    <div class="grid3 solo-tec" style="margin-bottom:1rem">
       <div class="box"><h2>Tickets por estado</h2><div id="g-estado"></div></div>
+      <div class="box"><h2>Activos por responsable</h2><div id="g-resp"></div></div>
       <div class="box"><h2>Tickets por categoría</h2><div id="g-cat"></div></div>
     </div>
 
     <div class="box">
       <div class="toolbar">
-        <h2>Tickets</h2>
+        <h2 id="tb-titulo">Tickets</h2>
         <input type="search" id="f-q" placeholder="Buscar por título, descripción o solicitante" aria-label="Buscar tickets">
         <select id="f-estado" aria-label="Estado"><option value="">Todos los estados</option><option value="abierto">Abierto</option><option value="en_proceso">En proceso</option><option value="resuelto">Resuelto</option><option value="cerrado">Cerrado</option></select>
         <select id="f-cat" aria-label="Categoría"><option value="">Todas las categorías</option><option>hardware</option><option>red</option><option>software</option><option>cuentas</option><option>impresoras</option><option>otro</option></select>
         <select id="f-prio" aria-label="Prioridad"><option value="">Todas las prioridades</option><option value="critica">Crítica</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select>
+        <select id="f-resp" class="solo-tec" aria-label="Responsable"><option value="">Todos los responsables</option></select>
         <select id="f-orden" aria-label="Orden"><option value="reciente">Más recientes primero</option><option value="prioridad">Más urgentes primero</option></select>
+        <button class="btn solo-tec" id="b-rep-dash" type="button">Reporte diario</button>
       </div>
       <div class="tbl-wrap">
         <table>
-          <thead><tr><th class="sr">Prioridad</th><th>#</th><th>Ticket</th><th>Prioridad</th><th>Estado</th><th>Categoría</th><th>Solicitante</th><th>Actualizado</th><th><span class="sr">Acción</span></th></tr></thead>
+          <thead><tr><th class="sr">Prioridad</th><th>#</th><th>Ticket</th><th>Prioridad</th><th>Estado</th><th>Responsable y avisos</th><th>Solicitante</th><th>Actualizado</th><th><span class="sr">Acción</span></th></tr></thead>
           <tbody id="tb"></tbody>
         </table>
       </div>
-      <p class="muted" id="tb-foot" style="margin:.6rem 0 0;font-size:.85rem"></p>
+      <div class="pager" id="tb-pag" role="navigation" aria-label="Paginación de tickets"></div>
     </div>
   </section>
 
@@ -469,6 +654,34 @@ body[data-rol="usuario"] [data-tomar],body[data-rol="usuario"] #b-tools,body[dat
     <div class="box">
       <div class="toolbar"><h2>Historial de conversaciones</h2><button class="btn sm" id="b-hist">Actualizar</button></div>
       <div id="hist-out"></div>
+    </div>
+  </section>
+
+  <!-- ===== Prioridades y reporte diario ===== -->
+  <section class="v" id="pol" aria-label="Prioridades y reporte diario">
+    <div class="pol-grid">
+      <div class="box">
+        <div class="toolbar"><h2>Política de prioridades</h2><span class="uri">soporte://politica-prioridades</span></div>
+        <div id="pol-out"><p class="muted">Cargando…</p></div>
+      </div>
+      <div class="box">
+        <h2>Probar la clasificación</h2>
+        <p class="muted" style="margin:-.3rem 0 .6rem;font-size:.9rem">Escribe un problema y mira qué prioridad le asignan las reglas del servidor MCP.</p>
+        <label for="pol-q" class="sr">Descripción del problema</label>
+        <textarea id="pol-q" placeholder="Ej.: El servidor de archivos está caído y nadie puede trabajar"></textarea>
+        <div class="form-actions" style="margin-top:.6rem"><button class="btn pri" id="b-pol-cls" type="button">Clasificar</button></div>
+        <div id="pol-res" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="box solo-tec" id="rep">
+      <div class="toolbar">
+        <h2>Reporte diario</h2>
+        <button class="btn" id="b-rep-txt" type="button" hidden>Copiar resumen</button>
+        <button class="btn" id="b-rep-csv" type="button" hidden>Descargar CSV</button>
+        <button class="btn pri" id="b-rep" type="button">Generar reporte diario</button>
+      </div>
+      <div id="rep-out" aria-live="polite"><p class="muted" style="margin:0">Tickets abiertos y en proceso, ordenados por prioridad y agrupados por responsable. Es el mismo reporte que lee la automatización de n8n (<code>GET /api/reporte-diario</code>).</p></div>
     </div>
   </section>
 
@@ -530,7 +743,7 @@ window.fetch=async(u,o={})=>{
   if(r.status===401&&u!=='/api/login')mostrarLogin();
   return r;
 };
-function mostrarLogin(){document.getElementById('login').classList.add('on')}
+function mostrarLogin(){const l=document.getElementById('login');if(l.classList.contains('on'))return;l.classList.add('on');prepararLogin()}
 
 /* ================= Utilidades ================= */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -558,7 +771,7 @@ const larga=s=>{const d=fecha(s);return d?d.toLocaleString('es-CO',{dateStyle:'m
 /* Markdown mínimo: títulos, listas, tablas, negrita, código y enlaces a #tickets */
 function md(src){
   const inline=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code>$1</code>')
-    .replace(/(^|[\s(¿¡>])#(\d{1,6})\b/g,'$1<a href="#" class="tk" data-open="$2">#$2</a>');
+    .replace(/(^|[\s(¿¡>«])((?:#|T-)0*(\d{1,6}))\b/g,'$1<a href="#" class="tk" data-open="$3">$2</a>');
   const lines=String(src??'').replace(/\r/g,'').split('\n');let out='',list=null,tbl=null;
   const closeList=()=>{if(list){out+=`</${list}>`;list=null}};
   const closeTbl=()=>{if(tbl){out+='<table>'+tbl.map((r,i)=>'<tr>'+r.map(c=>i===0?`<th>${inline(c)}</th>`:`<td>${inline(c)}</td>`).join('')+'</tr>').join('')+'</table>';tbl=null}};
@@ -575,7 +788,37 @@ function md(src){
 }
 
 /* ================= Estado ================= */
-const S={todos:[],filas:[],resumen:{},byId:new Map(),prioFiltro:'',resaltar:null,hist:[],sesion:[],nTrace:0};
+const S={todos:[],filas:[],resumen:{},byId:new Map(),prioFiltro:'',resaltar:null,hist:[],sesion:[],nTrace:0,
+  pag:1,porPag:[10,20,50].includes(+store.get('mda-porpag',10))?+store.get('mda-porpag',10):10};
+const numDe=t=>t.numero||('T-'+String(t.id??t.ticket_id).padStart(3,'0'));
+const sinTilde=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+
+/* ================= Avisos al técnico =================
+   Fuentes, de más a menos permanente:
+   1) t.avisos, si listar_tickets / consultar_ticket los devuelven (tabla `avisos` de SQLite).
+   2) La respuesta de registrar_ticket (aviso_tecnico y escalado_a_persona), guardada en esta pestaña.
+   3) En el detalle, la nota «ESCALADO A UNA PERSONA» del historial del ticket.                     */
+const BELL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+const AV=(()=>{try{return new Map(JSON.parse(sessionStorage.getItem('mda-avisos')||'[]'))}catch{return new Map()}})();
+function guardarAvisos(){try{sessionStorage.setItem('mda-avisos',JSON.stringify([...AV]))}catch{}}
+function agregarAviso(id,a){
+  if(!id)return;const L=AV.get(id)||[];
+  if(!L.some(x=>x.tipo===a.tipo&&x.mensaje===a.mensaje))L.push(a);
+  AV.set(id,L);guardarAvisos();
+}
+function capturarAvisos(nombre,res){
+  if(nombre!=='registrar_ticket'||!res||!res.creado||!res.ticket_id)return;
+  const ahora=new Date().toISOString();
+  if(res.aviso_tecnico)agregarAviso(res.ticket_id,{tipo:'prioridad',para:res.aviso_tecnico.para||res.responsable,mensaje:res.aviso_tecnico.mensaje,fecha:ahora,n8n:!!res.aviso_tecnico.enviado_a_n8n});
+  if(res.escalado_a_persona)agregarAviso(res.ticket_id,{tipo:'escalado',para:res.responsable||'Soporte nivel 2',mensaje:'Escalado a una persona: la solicitud trata de contraseñas o credenciales.',fecha:ahora});
+}
+const normAviso=a=>({tipo:/escal/i.test(a.mensaje||'')?'escalado':'prioridad',para:a.para||'',mensaje:a.mensaje||'',fecha:a.fecha||'',n8n:!!(a.enviado_a_n8n??a.n8n)});
+function avisosDe(t){
+  const bd=Array.isArray(t.avisos)?t.avisos.map(normAviso):[];
+  const ses=(AV.get(t.id)||[]).filter(s=>!bd.some(d=>d.mensaje===s.mensaje));
+  return [...bd,...ses];
+}
+const itemAviso=(a,id)=>`<${id?'button type="button" data-open="'+id+'"':'div'} class="av-item${a.tipo==='escalado'?' esc':''}"><span class="para">Para ${esc(a.para)}</span><span>${esc(a.mensaje)}</span>${a.n8n?'<span class="chip n8n">enviado a n8n</span>':''}<span class="cuando">${a.fecha?rel(a.fecha):''}</span></${id?'button':'div'}>`;
 
 /* ================= Llamadas MCP ================= */
 async function tool(n,args={},origen='UI'){
@@ -583,6 +826,7 @@ async function tool(n,args={},origen='UI'){
     const r=await fetch('/api/tool/'+n,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({args})});
     const j=await r.json();
     if(!r.ok)return {error:j.detail||`Error ${r.status} al llamar ${n}`};
+    capturarAvisos(n,j.resultado);
     traza([{...j,origen}]);return j.resultado;
   }catch(e){return {error:'No hay conexión con el backend. ¿Está corriendo app.py?'}}
 }
@@ -605,37 +849,59 @@ function traza(list,reset){
 function ir(v){
   $$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
   $$('.v').forEach(s=>s.classList.toggle('on',s.id===v));
-  if(v==='kb')cargarKB();if(v==='hist')cargarHistorial();if(v==='usuarios')cargarUsuarios();
+  if(v==='kb')cargarKB();if(v==='hist')cargarHistorial();if(v==='usuarios')cargarUsuarios();if(v==='pol')cargarPolitica();
 }
 $$('nav button').forEach(b=>b.onclick=()=>ir(b.dataset.v));
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)ir(g.dataset.go)});
 document.getElementById('p-chat').onclick=()=>abrirChat(true);
 document.getElementById('p-sug').onclick=e=>{if(e.target.tagName==='BUTTON'){abrirChat(true);enviar(e.target.textContent)}};
+/* ================= Inicio de sesión (un solo formulario) =================
+   Los permisos los decide el rol de la cuenta en el backend. Quien tiene rol soporte o admin
+   puede cambiar a la vista de usuario desde el selector del encabezado.                      */
 let modoRegistro=false;
-document.getElementById('l-mode').onclick=e=>{
-  e.preventDefault();modoRegistro=!modoRegistro;
-  document.getElementById('l-nom-w').hidden=!modoRegistro;document.getElementById('l-n').required=modoRegistro;
-  document.getElementById('l-sub').textContent=modoRegistro?'Crea tu cuenta para pedir ayuda.':'Inicia sesión para continuar.';
-  document.getElementById('l-btn').textContent=modoRegistro?'Crear cuenta':'Entrar';
-  document.getElementById('l-mode').textContent=modoRegistro?'¿Ya tienes cuenta? Entrar':'¿No tienes cuenta? Crear cuenta';
-  document.getElementById('l-c').autocomplete=modoRegistro?'new-password':'current-password';
-  document.getElementById('l-err').textContent='';
+function aplicarModo(){
+  $('#l-t').textContent=modoRegistro?'Crear cuenta':'Iniciar sesión';
+  $('#l-desc').textContent=modoRegistro?'Con tu cuenta hablas con el asistente y sigues tus tickets.':'Entra con tu correo. El panel se adapta a los permisos de tu cuenta.';
+  $('#l-nom-w').hidden=!modoRegistro;$('#l-n').required=modoRegistro;
+  $('#l-btn').textContent=modoRegistro?'Crear cuenta':'Entrar';
+  $('#l-mode').textContent=modoRegistro?'¿Ya tienes cuenta? Inicia sesión':'¿No tienes cuenta? Crear cuenta';
+  $('#l-c').autocomplete=modoRegistro?'new-password':'current-password';
+  $('#l-nota').hidden=!modoRegistro;$('#l-roles').hidden=modoRegistro;
+  $('#l-nota').textContent='Las cuentas nuevas son de usuario. Los permisos de soporte los asigna el administrador.';
+  $('#l-err').textContent='';
+}
+function prepararLogin(){modoRegistro=false;aplicarModo();setTimeout(()=>$('#l-u').focus(),50)}
+$('#l-mode').onclick=e=>{e.preventDefault();modoRegistro=!modoRegistro;aplicarModo();(modoRegistro?$('#l-n'):$('#l-u')).focus()};
+$('#f-login').onsubmit=async e=>{
+  e.preventDefault();const err=$('#l-err'),btn=$('#l-btn');err.textContent='';btn.disabled=true;
+  try{
+    const body={correo:$('#l-u').value.trim(),clave:$('#l-c').value};
+    if(modoRegistro)body.nombre=$('#l-n').value;
+    const r=await _f(modoRegistro?'/api/registro':'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){err.textContent=typeof j.detail==='string'?j.detail:'Revisa los datos e inténtalo de nuevo.';return}
+    try{sessionStorage.setItem('mda-token',j.token);sessionStorage.removeItem('mda-vista')}catch{}
+    location.reload();
+  }catch{err.textContent='No hay conexión con el backend. ¿Está corriendo app.py?'}
+  finally{btn.disabled=false}
 };
-document.getElementById('f-login').onsubmit=async e=>{
-  e.preventDefault();const err=document.getElementById('l-err');err.textContent='';
-  const body={correo:document.getElementById('l-u').value.trim(),clave:document.getElementById('l-c').value};
-  if(modoRegistro)body.nombre=document.getElementById('l-n').value;
-  const r=await _f(modoRegistro?'/api/registro':'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok){err.textContent=typeof j.detail==='string'?j.detail:'Revisa los datos e inténtalo de nuevo.';return}
-  try{sessionStorage.setItem('mda-token',j.token)}catch{}
-  location.reload();
-};
-document.getElementById('b-out').onclick=async()=>{try{await fetch('/api/logout',{method:'POST'});sessionStorage.removeItem('mda-token')}catch{}location.reload()};
+
+/* ================= Cambio de perfil (vista) =================
+   Es un cambio de VISTA, no de permisos: el backend sigue usando el rol real de la cuenta.
+   En la vista de usuario se piden solo los tickets que la persona creó (solicitante = su nombre). */
+const VISTA={get(){try{return sessionStorage.getItem('mda-vista')||''}catch{return ''}},set(v){try{v?sessionStorage.setItem('mda-vista',v):sessionStorage.removeItem('mda-vista')}catch{}}};
+let ME=null,VISTA_USUARIO=false;
+const propio=a=>VISTA_USUARIO&&ME?{...a,solicitante:ME.usuario}:a;
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-vista]');if(!b||!ME||ME.rol==='usuario')return;
+  const aUsuario=b.dataset.vista==='usuario';if(aUsuario===VISTA_USUARIO)return;
+  VISTA.set(aUsuario?'usuario':'');location.reload();
+});
+document.getElementById('b-out').onclick=async()=>{try{await fetch('/api/logout',{method:'POST'});sessionStorage.removeItem('mda-token');sessionStorage.removeItem('mda-vista')}catch{}location.reload()};
 
 /* ================= Tablero ================= */
 async function dash(){
-  const all=await tool('listar_tickets',{limite:100});
+  const all=await tool('listar_tickets',propio({limite:100}));
   if(esError(all)){$('#tb').innerHTML=`<tr><td colspan="9" class="empty err">${esc(all.error||'No se pudieron cargar los tickets.')}</td></tr>`;return}
   S.todos=all.tickets||[];S.resumen=all.resumen_por_estado||{};
   S.todos.forEach(t=>S.byId.set(t.id,t));
@@ -653,6 +919,28 @@ function pintarResumen(){
   barras('#g-estado',Object.fromEntries(EST.map(e=>[EST_TXT[e],R[e]||0])),'var(--ac)');
   const cats={};S.todos.forEach(t=>cats[t.categoria]=(cats[t.categoria]||0)+1);
   barras('#g-cat',Object.fromEntries(Object.entries(cats).sort((a,b)=>b[1]-a[1])),'var(--mut)');
+  const resp={};act.forEach(t=>{const k=t.responsable||'Sin asignar';resp[k]=(resp[k]||0)+1});
+  barras('#g-resp',Object.fromEntries(Object.entries(resp).sort((a,b)=>b[1]-a[1])),'color-mix(in srgb,var(--ac) 55%,var(--mut))');
+  // opciones del filtro por responsable (conserva la elegida)
+  const sel=$('#f-resp'),cur=sel.value,nombres=[...new Set(S.todos.map(t=>t.responsable||'Sin asignar'))].sort();
+  sel.innerHTML='<option value="">Todos los responsables</option>'+nombres.map(n=>`<option${n===cur?' selected':''}>${esc(n)}</option>`).join('');
+  pintarAvisosRecientes();
+}
+function pintarAvisosRecientes(){
+  const el=$('#avisos-rec');if(!ES_TEC){el.hidden=true;return}
+  const L=[];
+  const vistos=new Set();
+  [...S.byId.values()].forEach(t=>{vistos.add(t.id);avisosDe(t).forEach(a=>L.push({a,id:t.id}))});
+  AV.forEach((lista,id)=>{if(!vistos.has(id))lista.forEach(a=>L.push({a,id}))});
+  L.sort((x,y)=>(fecha(y.a.fecha)||0)-(fecha(x.a.fecha)||0));
+  el.hidden=!L.length;
+  el.innerHTML=L.length?`<h3>${BELL}Avisos al técnico <span class="muted" style="font-weight:400">(${L.length})</span></h3>${L.slice(0,4).map(x=>itemAviso(x.a,x.id)).join('')}`:'';
+}
+function celdaResp(t){
+  const av=ES_TEC?avisosDe(t):[];
+  const soloEsc=av.length&&av.every(a=>a.tipo==='escalado');
+  const chip=av.length?`<button type="button" class="aviso${soloEsc?' esc':''}" data-open="${t.id}" title="${esc(av.map(a=>`Para ${a.para}: ${a.mensaje}`).join('\n'))}">${BELL}${av.length>1?av.length+' avisos':(soloEsc?'Escalado':'Avisado')}</button>`:'';
+  return `<td class="resp"><span class="nom">${esc(t.responsable||'Sin asignar')}</span>${chip}</td>`;
 }
 function barras(el,obj,color){
   const m=Math.max(1,...Object.values(obj));
@@ -662,29 +950,54 @@ async function tabla(){
   const a={limite:100};
   if($('#f-estado').value)a.estado=$('#f-estado').value;
   if($('#f-cat').value)a.categoria=$('#f-cat').value;
-  const r=await tool('listar_tickets',a);
+  const r=await tool('listar_tickets',propio(a));
   if(esError(r)){S.filas=[];$('#tb').innerHTML=`<tr><td colspan="9" class="empty err">${esc(r.error)}</td></tr>`;return}
   S.filas=r.tickets||[];S.filas.forEach(t=>S.byId.set(t.id,t));pintarTabla();
 }
 function pintarTabla(){
-  const q=$('#f-q').value.trim().toLowerCase(),p=$('#f-prio').value||S.prioFiltro;
-  let f=S.filas.filter(t=>(!p||t.prioridad===p)&&(!q||[t.titulo,t.descripcion,t.solicitante,'#'+t.id].join(' ').toLowerCase().includes(q)));
+  const q=$('#f-q').value.trim().toLowerCase(),p=$('#f-prio').value||S.prioFiltro,rs=$('#f-resp').value;
+  let f=S.filas.filter(t=>(!p||t.prioridad===p)&&(!rs||(t.responsable||'Sin asignar')===rs)
+    &&(!q||[t.titulo,t.descripcion,t.solicitante,t.responsable,'#'+t.id,numDe(t)].join(' ').toLowerCase().includes(q)));
   if($('#f-orden').value==='prioridad')f=[...f].sort((a,b)=>(ACTIVO(b.estado)-ACTIVO(a.estado))||(PRIO.indexOf(a.prioridad)-PRIO.indexOf(b.prioridad))||(b.id-a.id));
-  $('#tb').innerHTML=f.map(t=>`<tr class="pr-${esc(t.prioridad)}${ACTIVO(t.estado)?' activo':''}${S.resaltar===t.id?' nuevo':''}" data-open="${t.id}" tabindex="0">
-    <td class="rail"></td><td class="id">#${t.id}</td>
-    <td class="tit"><b>${esc(t.titulo)}</b><small>${esc(t.descripcion)}</small></td>
-    <td>${prioPill(t.prioridad)}</td><td>${estTag(t.estado)}</td><td>${esc(t.categoria)}</td><td>${esc(t.solicitante||'—')}</td>
+  // paginación: si hay un ticket por resaltar, se salta a su página
+  const n=S.porPag,total=f.length,pags=Math.max(1,Math.ceil(total/n));
+  const iR=S.resaltar!=null?f.findIndex(t=>t.id===S.resaltar):-1;
+  if(iR>=0)S.pag=Math.floor(iR/n)+1;
+  S.pag=Math.min(Math.max(1,S.pag),pags);
+  const desde=(S.pag-1)*n,pagina=f.slice(desde,desde+n);
+  $('#tb').innerHTML=pagina.map(t=>`<tr class="pr-${esc(t.prioridad)}${ACTIVO(t.estado)?' activo':''}${S.resaltar===t.id?' nuevo':''}" data-open="${t.id}" tabindex="0">
+    <td class="rail"></td><td class="id">${esc(numDe(t))}</td>
+    <td class="tit"><b>${esc(t.titulo)}</b><small>${esc(t.categoria)} · ${esc(t.descripcion)}</small></td>
+    <td>${prioPill(t.prioridad)}</td><td>${estTag(t.estado)}</td>${celdaResp(t)}<td>${esc(t.solicitante||'—')}</td>
     <td class="when" title="${esc(t.actualizado)}">${rel(t.actualizado)}</td>
     <td>${t.estado==='abierto'?`<button class="btn sm" data-tomar="${t.id}">Tomar</button>`:t.estado==='en_proceso'?`<button class="btn sm" data-open="${t.id}">Resolver</button>`:''}</td></tr>`).join('')
-    ||`<tr><td colspan="9" class="empty">No hay tickets con estos filtros. Prueba quitando alguno.</td></tr>`;
-  $('#tb-foot').textContent=`Mostrando ${f.length} de ${S.filas.length} tickets. Haz clic en una fila para ver el detalle.`;
+    ||`<tr><td colspan="9" class="empty">${S.filas.length?'No hay tickets con estos filtros. Prueba quitando alguno.'
+      :(ES_TEC?'No hay tickets registrados.':'Todavía no tienes tickets. Cuéntale tu problema al asistente y él lo registra si hace falta.')}</td></tr>`;
+  pintarPaginador(total,pags,desde,pagina.length);
   S.resaltar=null;
 }
-$('#f-estado').onchange=$('#f-cat').onchange=tabla;
-$('#f-q').oninput=$('#f-orden').onchange=pintarTabla;
-$('#f-prio').onchange=()=>{S.prioFiltro='';pintarResumen();pintarTabla()};
-$('#strip').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;S.prioFiltro=S.prioFiltro===b.dataset.p?'':b.dataset.p;$('#f-prio').value='';pintarResumen();pintarTabla()};
-$('#legend').onclick=e=>{if(e.target.id==='clr-p'){S.prioFiltro='';pintarResumen();pintarTabla()}};
+function pintarPaginador(total,pags,desde,enPagina){
+  const p=S.pag,nums=[];
+  for(let i=1;i<=pags;i++)if(i===1||i===pags||Math.abs(i-p)<=1)nums.push(i);
+  const botones=nums.map((i,k)=>(k&&i-nums[k-1]>1?'<span class="gap" aria-hidden="true">…</span>':'')
+    +`<button type="button" data-pag="${i}"${i===p?' aria-current="page"':''} aria-label="Página ${i}">${i}</button>`).join('');
+  $('#tb-pag').innerHTML=`<div class="pg-info"><span>${total?`Mostrando <b>${desde+1}–${desde+enPagina}</b> de <b>${total}</b> tickets`:'Sin resultados'}</span>
+      <label>Por página <select id="pg-n" aria-label="Tickets por página">${[10,20,50].map(x=>`<option${x===S.porPag?' selected':''}>${x}</option>`).join('')}</select></label></div>`
+    +(pags>1?`<div class="pg-btns"><button type="button" data-pag="${p-1}"${p===1?' disabled':''} aria-label="Página anterior">‹ Anterior</button>${botones}<button type="button" data-pag="${p+1}"${p===pags?' disabled':''} aria-label="Página siguiente">Siguiente ›</button></div>`:'');
+}
+$('#tb-pag').onclick=e=>{
+  const b=e.target.closest('[data-pag]');if(!b||b.disabled)return;
+  S.pag=+b.dataset.pag;pintarTabla();
+  const box=$('#tb').closest('.box');if(box.getBoundingClientRect().top<0)box.scrollIntoView({behavior:'smooth',block:'start'});
+  $(`#tb-pag [data-pag="${S.pag}"][aria-current]`)?.focus();
+};
+$('#tb-pag').onchange=e=>{if(e.target.id!=='pg-n')return;S.porPag=+e.target.value;store.set('mda-porpag',S.porPag);S.pag=1;pintarTabla()};
+const filtrar=()=>{S.pag=1;pintarTabla()};
+$('#f-estado').onchange=$('#f-cat').onchange=()=>{S.pag=1;tabla()};
+$('#f-q').oninput=$('#f-orden').onchange=$('#f-resp').onchange=filtrar;
+$('#f-prio').onchange=()=>{S.prioFiltro='';pintarResumen();filtrar()};
+$('#strip').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;S.prioFiltro=S.prioFiltro===b.dataset.p?'':b.dataset.p;$('#f-prio').value='';pintarResumen();filtrar()};
+$('#legend').onclick=e=>{if(e.target.id==='clr-p'){S.prioFiltro='';pintarResumen();filtrar()}};
 $('#tb').onkeydown=e=>{const tr=e.target.closest('tr[data-open]');if(tr&&e.target===tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();abrir(+tr.dataset.open)}};
 
 async function tomar(id){const r=await tool('actualizar_ticket',{numero:id,estado:'en_proceso'});if(esError(r))alert(r.error);await dash();return r}
@@ -693,7 +1006,7 @@ async function tomar(id){const r=await tool('actualizar_ticket',{numero:id,estad
 let ultimoFoco=null;
 async function abrir(id){
   let t=S.byId.get(id);
-  if(!t){const r=await tool('listar_tickets',{limite:100});(r.tickets||[]).forEach(x=>S.byId.set(x.id,x));t=S.byId.get(id)}
+  if(!t){const r=await tool('listar_tickets',propio({limite:100}));(r.tickets||[]).forEach(x=>S.byId.set(x.id,x));t=S.byId.get(id)}
   if(!t){alert(`No se encontró el ticket #${id} entre los 100 más recientes.`);return}
   ultimoFoco=document.activeElement;
   pintarDetalle(t);
@@ -703,7 +1016,7 @@ async function abrir(id){
 function cerrar(){$('#drawer').classList.remove('on');$('#backdrop').classList.remove('on');$('#drawer').setAttribute('aria-hidden','true');ultimoFoco?.focus?.()}
 function pintarDetalle(t,aviso=''){
   $('#drawer').dataset.p=t.prioridad;
-  $('#d-id').textContent='#'+t.id;$('#d-prio').innerHTML=prioPill(t.prioridad);
+  $('#d-id').textContent=numDe(t);$('#d-prio').innerHTML=prioPill(t.prioridad);
   const i=EST.indexOf(t.estado);
   const acciones=[];
   if(t.estado==='abierto')acciones.push(`<button class="btn pri" data-act="en_proceso">Tomar ticket</button>`);
@@ -714,29 +1027,51 @@ function pintarDetalle(t,aviso=''){
     <h2 id="d-title">${esc(t.titulo)}</h2>
     <ol class="steps" aria-label="Estado del ticket">${EST.map((e,k)=>`<li class="${k<=i?'done':''}${k===i?' cur':''}"${k===i?' aria-current="step"':''}>${EST_TXT[e]}</li>`).join('')}</ol>
     <dl class="meta">
+      <div><dt>Responsable</dt><dd id="d-resp-dd">${esc(t.responsable||'Sin asignar')}</dd></div>
       <div><dt>Solicitante</dt><dd>${esc(t.solicitante||'—')}</dd></div>
       <div><dt>Categoría</dt><dd>${esc(t.categoria)}</dd></div>
       <div><dt>Creado</dt><dd>${larga(t.creado)}</dd></div>
       <div><dt>Última actualización</dt><dd>${larga(t.actualizado)}</dd></div>
     </dl>
+    ${ES_TEC?`<h3>Avisos</h3><div class="d-avisos" id="d-avisos"></div>`:''}
     <h3>Descripción</h3><p class="txt">${esc(t.descripcion)}</p>
     <h3>Solución aplicada</h3>${t.solucion?`<p class="sol">${esc(t.solucion)}</p>`:`<p class="sol none">Todavía no hay solución registrada.</p>`}
     ${ES_TEC?`<h3>Acciones</h3>
     ${ACTIVO(t.estado)?`<label for="d-sol" style="margin-top:0">Solución aplicada (obligatoria para resolver)</label><textarea id="d-sol" placeholder="Qué se hizo para resolverlo"></textarea>`:''}
     <div class="d-actions">${acciones.join('')}</div>
     <div id="d-msg" aria-live="polite">${aviso}</div>`:`<div id="d-msg">${aviso}</div>`}
-    <h3>Seguimiento <span id="d-resp" class="muted" style="font-weight:400;font-size:.85rem"></span></h3><div id="d-hist"><p class="muted">Cargando…</p></div>
+    <h3>Seguimiento</h3><div id="d-hist"><p class="muted">Cargando…</p></div>
     ${ES_TEC?`<h3>Ayuda del servidor MCP</h3>
     <div class="d-actions"><button class="btn" data-mcp="sim">Buscar tickets similares</button><button class="btn" data-mcp="sol">Buscar en manuales</button><button class="btn" data-ask>Preguntar al asistente</button></div>
     <div id="d-mcp"></div>`:''}`;
   $('#d-body').dataset.id=t.id;
+  pintarAvisosDetalle(t,[]);
   cargarSeguimiento(t.id);
 }
+function pintarAvisosDetalle(t,extra){
+  const el=$('#d-avisos');if(!el)return;
+  const L=[...avisosDe(t)];
+  extra.forEach(a=>{if(!L.some(x=>x.tipo===a.tipo))L.push(a)});
+  el.innerHTML=L.length?L.map(a=>itemAviso(a)).join('')
+    :`<p class="muted" style="margin:0">No hay avisos registrados para este ticket.${['alta','critica'].includes(t.prioridad)?' Según la política, los tickets de prioridad alta y crítica avisan al responsable cuando se registran.':''}</p>`;
+}
 async function cargarSeguimiento(id){
-  const r=await tool('consultar_ticket',{numero:id});const el=$('#d-hist');if(!el)return;
+  const r=await tool('consultar_ticket',{numero:id});const el=$('#d-hist');if(!el||+$('#d-body').dataset.id!==id)return;
   if(!r||r.error){el.innerHTML='';return}
-  $('#d-resp').textContent=r.responsable?'· Responsable: '+r.responsable:'';
-  el.innerHTML=(r.historial||[]).map(h=>`<div class="hit"><header><b>${esc(h.estado||'')}</b><span class="muted" style="font-size:.8rem">${esc(h.fecha)} · ${esc(h.autor)}</span></header><p>${esc(h.nota)}</p></div>`).join('')||'<p class="muted">Sin notas.</p>';
+  if(r.responsable)$('#d-resp-dd').textContent=r.responsable;
+  const t=S.byId.get(id)||r;
+  if(Array.isArray(r.avisos))t.avisos=r.avisos;  // si el backend los incluye en consultar_ticket
+  const esc2=(r.historial||[]).filter(h=>/^ESCALADO/i.test(h.nota||'')).map(h=>({tipo:'escalado',para:r.responsable||'Soporte nivel 2',mensaje:'Escalado a una persona: la solicitud trata de contraseñas o credenciales.',fecha:h.fecha}));
+  pintarAvisosDetalle(t,esc2);
+  el.innerHTML=(r.historial||[]).map(h=>`<div class="hit"><header><b>${esc(EST_TXT[h.estado]||h.estado||'')}</b><span class="muted" style="font-size:.8rem">${esc(h.fecha)} · ${esc(h.autor)}</span></header><p>${esc(h.nota)}</p></div>`).join('')||'<p class="muted">Sin notas.</p>';
+}
+/* Artículo propuesto: actualizar_ticket devuelve proponer_articulo + sugerencia cuando la solución no está documentada */
+const ideaHTML=r=>`<div class="notice idea" role="status"><b>Esta solución todavía no está en la base de conocimiento</b><p>${esc(r.sugerencia||'Conviene documentarla como artículo nuevo.')}</p><button class="btn pri" type="button" data-redactar="${esc(r.numero||numDe(r))}">Redactar artículo</button></div>`;
+function redactarArticulo(num){
+  if($('#drawer').classList.contains('on'))cerrar();
+  abrirChat(true);
+  enviar(`Redacta un artículo para la base de conocimiento a partir del ticket ${num}. Usa consultar_ticket para leer el problema y la solución aplicada. `
+    +'Escríbelo en Markdown con: título, síntomas, causa probable, pasos de solución numerados y cuándo escalar. No incluyas datos personales ni contraseñas.',{articulo:num});
 }
 $('#d-close').onclick=cerrar;$('#backdrop').onclick=cerrar;
 document.addEventListener('keydown',e=>{
@@ -755,7 +1090,9 @@ $('#d-body').onclick=async e=>{
     const r=await tool('actualizar_ticket',args);
     if(esError(r)){act.disabled=false;$('#d-msg').innerHTML=`<div class="notice bad">${esc(r.error)}</div>`;$('#d-sol')?.focus();return}
     S.resaltar=id;await dash();
-    pintarDetalle(S.byId.get(id),`<div class="notice ok">Ticket #${id} actualizado a «${EST_TXT[estado]}».</div>`);
+    const tk=S.byId.get(id)||t;
+    pintarDetalle(tk,`<div class="notice ok">Ticket ${esc(numDe(tk))} actualizado a «${EST_TXT[estado]}».</div>${r.proponer_articulo?ideaHTML(r):''}`);
+    if(r.proponer_articulo)$('#d-msg .idea')?.scrollIntoView({block:'nearest',behavior:'smooth'});
   }
   if(mcp&&t){
     mcp.disabled=true;const q=t.titulo+' '+t.descripcion;
@@ -775,6 +1112,7 @@ const hitManual=m=>`<div class="hit"><header><b>${esc(m.recurso)}</b></header><p
 
 /* Clic global para abrir tickets (#id en chat, tablas, resultados) */
 document.addEventListener('click',e=>{
+  const rd=e.target.closest('[data-redactar]');if(rd){e.preventDefault();rd.disabled=true;redactarArticulo(rd.dataset.redactar);return}
   const tm=e.target.closest('[data-tomar]');if(tm){e.stopPropagation();tm.disabled=true;tomar(+tm.dataset.tomar);return}
   const o=e.target.closest('[data-open]');if(o){e.preventDefault();abrir(+o.dataset.open)}
 });
@@ -804,6 +1142,93 @@ $('#b-crear').onclick=e=>conBoton(e.target,async()=>{
     $('#n-out').innerHTML=`<div class="notice bad">No se creó el ticket:<ul>${errs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
   }
 });
+
+/* ================= Política de prioridades (GET /api/politica) ================= */
+let POL_OK=false;
+async function cargarPolitica(){
+  if(POL_OK)return;
+  const out=$('#pol-out');
+  try{
+    const r=await fetch('/api/politica');const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.detail||`Error ${r.status}`);
+    out.innerHTML=pintarPolitica(j.contenido||'');POL_OK=true;
+  }catch(e){out.innerHTML=`<div class="notice bad">No se pudo leer la política: ${esc(e.message)}</div>`}
+}
+/* Convierte las líneas «- **Alta**: … Palabras clave: a, b.» en tarjetas; lo demás se muestra como Markdown. */
+function pintarPolitica(txt){
+  const re=/^\s*[-*]\s*\*\*([^*]+)\*\*\s*:\s*(.*)$/;
+  const antes=[],despues=[],niv={};
+  for(const l of String(txt).replace(/\r/g,'').split('\n')){
+    const m=l.match(re),k=m&&sinTilde(m[1]);
+    if(m&&PRIO.includes(k)){
+      const [desc,kw]=m[2].split(/Palabras clave:\s*/i);
+      const d=desc.trim();
+      niv[k]={desc:d.charAt(0).toUpperCase()+d.slice(1),kws:kw?kw.replace(/\.\s*$/,'').split(',').map(s=>s.trim()).filter(Boolean):[]};
+    }else (Object.keys(niv).length?despues:antes).push(l);
+  }
+  if(!Object.keys(niv).length)return md(txt);
+  return md(antes.filter(l=>!/^\s*#\s/.test(l)).join('\n'))
+    +`<div class="niveles">${PRIO.filter(p=>niv[p]).map(p=>`<div class="nivel nivel-${p}" data-nivel="${p}"><h4>${prioPill(p)}</h4>${md(niv[p].desc)}<div class="kws">${
+      niv[p].kws.length?niv[p].kws.map(k=>`<span class="kw">${esc(k)}</span>`).join(''):'<span class="kw">Caso por defecto</span>'}</div></div>`).join('')}</div>`
+    +`<div class="pol-extra">${md(despues.join('\n'))}</div>`;
+}
+$('#b-pol-cls').onclick=e=>conBoton(e.currentTarget,async()=>{
+  const r=await tool('clasificar_solicitud',{descripcion:$('#pol-q').value.trim()});
+  $$('.nivel').forEach(n=>n.classList.remove('match'));
+  if(esError(r)){$('#pol-res').innerHTML=`<div class="notice bad">${esc(r.error)}</div>`;return}
+  $(`.nivel[data-nivel="${r.prioridad}"]`)?.classList.add('match');
+  const pts=Object.entries(r.coincidencias_por_categoria||{}).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);
+  $('#pol-res').innerHTML=`<div class="cls-res"><div class="big">${prioPill(r.prioridad)}<span>categoría <b>${esc(r.categoria)}</b></span></div>`
+    +(pts.length?`<p class="muted" style="margin:.5rem 0 0;font-size:.85rem">Palabras encontradas por categoría: ${pts.map(([c,n])=>`${esc(c)} (${n})`).join(', ')}</p>`:'')
+    +(r.escalar_a_humano?`<div class="notice info" style="margin:.6rem 0 0">${esc(r.motivo||'Se escala a una persona.')}</div>`:'')+'</div>';
+});
+$('#pol-q').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('#b-pol-cls').click()};
+
+/* ================= Reporte diario (GET /api/reporte-diario) ================= */
+let REP=null;
+async function generarReporte(){
+  const out=$('#rep-out'),b=$('#b-rep');b.disabled=true;out.innerHTML='<p class="muted" style="margin:0">Generando…</p>';
+  try{
+    const t0=performance.now();
+    const r=await fetch('/api/reporte-diario');const j=await r.json().catch(()=>({}));
+    if(!r.ok){REP=null;out.innerHTML=`<div class="notice bad">${esc(typeof j.detail==='string'?j.detail:'No se pudo generar el reporte.')}</div>`;return}
+    REP=j;pintarReporte(j);
+    traza([{tool:'reporte_diario',args:{},resultado:{fecha:j.fecha,total_abiertos:j.total_abiertos,por_prioridad:j.por_prioridad},ms:Math.round(performance.now()-t0),origen:'UI'}]);
+  }catch{REP=null;out.innerHTML='<div class="notice bad">No hay conexión con el backend. ¿Está corriendo app.py?</div>'}
+  finally{b.disabled=false;$('#b-rep-csv').hidden=$('#b-rep-txt').hidden=!REP?.tickets?.length;b.textContent=REP?'Actualizar reporte':'Generar reporte diario'}
+}
+const diaRep=f=>{const d=new Date(String(f)+'T00:00');return isNaN(d)?esc(f):d.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
+function gruposRep(tk){
+  const g=new Map();tk.forEach(t=>{const k=t.responsable||'Sin asignar';if(!g.has(k))g.set(k,[]);g.get(k).push(t)});
+  const urg=L=>Math.min(...L.map(t=>PRIO.indexOf(t.prioridad)));
+  return [...g].sort((a,b)=>urg(a[1])-urg(b[1])||b[1].length-a[1].length);
+}
+function pintarReporte(j){
+  const tk=j.tickets||[],P=j.por_prioridad||{};
+  const head=`<div class="rep-head"><div class="tot"><b>${j.total_abiertos??tk.length}</b><span>tickets abiertos o en proceso</span></div>
+    <div class="por">${PRIO.map(p=>`<span class="prio p-${p}">${PRIO_TXT[p]}: ${P[p]||0}</span>`).join('')}</div>
+    <div class="fecha">Reporte del ${diaRep(j.fecha)}<br>Generado a las ${new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'})}</div></div>`;
+  $('#rep-out').innerHTML=head+(tk.length?gruposRep(tk).map(([resp,L])=>`<div class="rep-grupo"><h3>${esc(resp)} <small>${L.length} ticket${L.length>1?'s':''}</small></h3>${
+    L.map(t=>`<div class="rep-row" style="--nc:var(--c-${esc(t.prioridad)})" data-open="${t.id}" role="button" tabindex="0"><span class="n">${esc(numDe(t))}</span><span class="t" title="${esc(t.titulo)}">${esc(t.titulo)}</span>${prioPill(t.prioridad)}<span class="es">${estTag(t.estado)}</span><span class="w">${rel(t.creado)}</span></div>`).join('')}</div>`).join('')
+    :'<p class="muted">No hay tickets abiertos.</p>');
+}
+function textoReporte(j){
+  const P=j.por_prioridad||{};
+  return [`Reporte diario de la mesa de ayuda · ${j.fecha}`,
+    `Tickets abiertos: ${j.total_abiertos} (${PRIO.map(p=>`${PRIO_TXT[p]} ${P[p]||0}`).join(' · ')})`,'',
+    ...gruposRep(j.tickets||[]).flatMap(([resp,L])=>[`${resp} (${L.length})`,...L.map(t=>`- ${numDe(t)} [${(PRIO_TXT[t.prioridad]||t.prioridad).toUpperCase()}] ${t.titulo} (${EST_TXT[t.estado]||t.estado})`),''])
+  ].join('\n').trim();
+}
+function csvReporte(j){
+  const cols=['numero','titulo','prioridad','estado','responsable','solicitante','categoria','creado'];
+  const q=v=>{v=String(v??'');return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  return '﻿'+[cols.join(';'),...(j.tickets||[]).map(t=>cols.map(c=>q(c==='numero'?numDe(t):t[c])).join(';'))].join('\r\n');
+}
+$('#b-rep').onclick=generarReporte;
+$('#b-rep-csv').onclick=()=>REP&&descargar(`reporte-diario-${REP.fecha}.csv`,csvReporte(REP),'text/csv');
+$('#b-rep-txt').onclick=async e=>{const b=e.currentTarget;if(!REP)return;const ok=await copiar(textoReporte(REP));b.textContent=ok?'Copiado':'No se pudo copiar';setTimeout(()=>b.textContent='Copiar resumen',1800)};
+$('#rep-out').onkeydown=e=>{const r=e.target.closest('.rep-row');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();abrir(+r.dataset.open)}};
+$('#b-rep-dash').onclick=async()=>{ir('pol');await generarReporte();$('#rep').scrollIntoView({behavior:'smooth',block:'start'})};
 
 /* ================= Usuarios y permisos (admin) ================= */
 async function cargarUsuarios(){
@@ -878,7 +1303,8 @@ $('#b-hist').onclick=cargarHistorial;
 /* ================= Chat ================= */
 const BIENVENIDA='Hola, soy el asistente de la mesa de ayuda. Cuéntame qué falla y quién eres; consulto tickets anteriores y manuales con las herramientas MCP y, si hace falta, registro el ticket.';
 function reiniciarChat(){S.hist=[];$('#msgs').innerHTML=`<div class="msg a">${md(BIENVENIDA)}</div>`;$('#sug').hidden=false}
-async function enviar(txt){
+const ARTICULOS=new Map();  // respuestas del asistente a «Redactar artículo», para copiar o descargar
+async function enviar(txt,opts={}){
   txt=(txt??$('#q').value).trim();if(!txt)return;
   $('#q').value='';$('#sug').hidden=true;
   $('#msgs').insertAdjacentHTML('beforeend',`<div class="msg u">${esc(txt)}</div>`);
@@ -889,11 +1315,19 @@ async function enviar(txt){
   try{
     const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mensajes:S.hist.slice(-30)})});
     const j=await r.json();const tr=j.traza||[];
+    tr.forEach(x=>capturarAvisos(x.tool,x.resultado));
     if(tr.length)traza(tr.map(x=>({...x,origen:'IA'})),true);
     w.classList.remove('typing');w.removeAttribute('aria-label');
     if(j.respuesta!=null){
       const ids=[...new Set(tr.map(x=>x.resultado?.ticket_id).filter(Boolean))];
-      w.innerHTML=md(j.respuesta)+(ids.length?`<div class="links">${ids.map(id=>`<button class="btn sm" data-open="${id}">Ver ticket #${id}</button>`).join('')}</div>`:'');
+      const propuestas=ES_TEC?tr.filter(x=>x.tool==='actualizar_ticket'&&x.resultado?.proponer_articulo).map(x=>x.resultado):[];
+      let extra='';
+      if(opts.articulo){
+        const k='a'+(ARTICULOS.size+1);ARTICULOS.set(k,{num:opts.articulo,texto:j.respuesta});
+        extra=`<div class="links"><button class="btn sm" data-art="${k}" data-accion="dl">Descargar .md</button><button class="btn sm" data-art="${k}" data-accion="copy">Copiar</button></div>`;
+      }
+      w.innerHTML=md(j.respuesta)+(ids.length?`<div class="links">${ids.map(id=>`<button class="btn sm" data-open="${id}">Ver ticket ${esc(numDe({id}))}</button>`).join('')}</div>`:'')
+        +propuestas.map(ideaHTML).join('')+extra;
       S.hist.push({role:'assistant',content:j.respuesta});
       S.sesion.push({rol:'assistant',contenido:j.respuesta,fecha:new Date().toISOString(),tools:tr.map(x=>x.tool)});
       if(tr.some(x=>['registrar_ticket','actualizar_ticket'].includes(x.tool))){S.resaltar=ids[0]??null;dash()}
@@ -906,6 +1340,20 @@ async function enviar(txt){
   const n=$$('#tr .tc').length;estadoBot(n&&$('#tr .org.ia')?`Usó ${$$('#tr .org.ia').length} Tools MCP`:'En línea',false);
   if(chatUI.abierto)$('#q').focus();else{chatUI.noLeidos++;badge()}
 }
+$('#msgs').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-art]');if(!b)return;
+  const a=ARTICULOS.get(b.dataset.art);if(!a)return;
+  if(b.dataset.accion==='dl'){
+    descargar(`articulo-${sinTilde(a.num)}.md`,a.texto,'text/markdown');
+  }else{
+    const ok=await copiar(a.texto);b.textContent=ok?'Copiado':'No se pudo copiar';setTimeout(()=>b.textContent='Copiar',1800);
+  }
+});
+function descargar(nombre,texto,tipo){
+  const u=URL.createObjectURL(new Blob([texto],{type:tipo+';charset=utf-8'}));
+  const a=document.createElement('a');a.href=u;a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+async function copiar(t){try{await navigator.clipboard.writeText(t);return true}catch{return false}}
 $('#in').onsubmit=()=>{enviar();return false};
 $('#sug').onclick=e=>{if(e.target.tagName==='BUTTON')enviar(e.target.textContent)};
 $('#b-clear').onclick=()=>{reiniciarChat();traza([],true);$('#tr').innerHTML='<span class="hint">Conversación nueva. Las Tools que use la IA aparecerán aquí.</span>'};
@@ -927,6 +1375,24 @@ const ROBOT=`<svg class="robot" viewBox="0 0 64 64" aria-hidden="true">
   <rect x="24" y="47" width="16" height="7" rx="3" fill="#fff" opacity=".9"/>
 </svg>`;
 $('#bot').insertAdjacentHTML('afterbegin',ROBOT);$('#c-avatar').innerHTML=ROBOT;
+$('#l-ico').innerHTML=ROBOT;
+/* Ilustración de la entrada: una cola de tickets que avanza (ejemplos, no datos en vivo) */
+(()=>{
+  const C={critica:'var(--h-crit)',alta:'var(--h-alta)',media:'var(--h-media)',baja:'var(--h-baja)'};
+  const L=[
+    ['T-043','Servidor de archivos no responde','critica','Téc. Andrés Ríos','Abierto',true],
+    ['T-045','Mi PC no enciende','alta','Téc. Laura Gómez','Abierto',true],
+    ['T-041','No llegan correos externos','alta','Soporte nivel 2','En proceso',false],
+    ['T-038','El escáner no digitaliza','media','Téc. Laura Gómez','En proceso',false],
+    ['T-039','Sin sonido en videollamadas','media','Téc. Camila Torres','Abierto',false],
+    ['T-044','Instalar Python para clases','baja','Téc. Camila Torres','Abierto',false],
+    ['T-018','No hay red en una oficina','media','Téc. Andrés Ríos','Resuelto',false],
+  ];
+  const card=([n,t,p,r,s,av])=>`<div class="tk-card" style="--c:${C[p]}"><span class="n">${n}</span><span class="t">${esc(t)}</span><span class="p">${PRIO_TXT[p]}</span>`
+    +`<span class="r"><span>${esc(r)}</span>${av?`<span class="av">${BELL}Avisado</span>`:''}</span><span class="s">${s}</span></div>`;
+  const html=L.map(card).join('');
+  $('#e-pista').innerHTML=html+html;  // dos copias: el desplazamiento de -50% cierra el ciclo sin salto
+})();
 const chatUI={abierto:false,noLeidos:0};
 function badge(){const b=$('#bot .badge');b.hidden=!chatUI.noLeidos;b.textContent=chatUI.noLeidos}
 function estadoBot(txt,pensando){$('#c-estado').textContent=txt;$('#bot').classList.toggle('pensando',pensando);$('#c-avatar').classList.toggle('pensando',pensando)}
@@ -949,7 +1415,9 @@ setTimeout(()=>{if(!chatUI.abierto){$('#saludo').hidden=false;setTimeout(ocultar
 function aplicarPrefs(){
   const th=store.get('mda-tema','claro'),sz=store.get('mda-tam','normal');
   document.documentElement.dataset.theme=th;document.documentElement.dataset.size=sz;
-  $('#b-theme').textContent=th==='claro'?'Tema oscuro':'Tema claro';
+  const lunaSol=th==='claro'?'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  $('#b-theme').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${lunaSol}</svg>`;
+  const tt=th==='claro'?'Cambiar a tema oscuro':'Cambiar a tema claro';$('#b-theme').title=tt;$('#b-theme').setAttribute('aria-label',tt);
   $('#b-size').textContent=sz==='grande'?'A−':'A+';$('#b-size').setAttribute('aria-pressed',sz==='grande');
 }
 $('#b-theme').onclick=()=>{store.set('mda-tema',document.documentElement.dataset.theme==='claro'?'oscuro':'claro');aplicarPrefs()};
@@ -958,9 +1426,11 @@ $('#b-size').onclick=()=>{store.set('mda-tam',document.documentElement.dataset.s
 /* ================= Inicio ================= */
 aplicarPrefs();reiniciarChat();
 fetch('/api/config').then(r=>r.json()).then(c=>{
-  $('#cfg').innerHTML=`<span class="dot ${c.api_key?'ok':'bad'}"></span>${c.tools.length} Tools MCP · ${esc(c.modelo)}${c.api_key?'':' · <span class="err">falta la API key en .env</span>'}`;
-  $('#cfg').title=c.tools.map(t=>t.name).join(', ');
-}).catch(()=>{$('#cfg').innerHTML='<span class="dot bad"></span>Sin conexión con el backend'});
+  const modCorto=String(c.modelo||'').split('·').pop().split('/').pop().trim();
+  $('#cfg').innerHTML=`<span class="dot ${c.api_key?'ok':'bad'}"></span>${c.tools.length} Tools MCP · ${esc(modCorto)}${c.api_key?'':' · <span class="err">falta la API key en .env</span>'}`;
+  $('#cfg').title=`Modelo: ${c.modelo}\nTools: ${c.tools.map(t=>t.name).join(', ')}`;
+  $('#e-estado').innerHTML=`<span class="dot ok"></span>Servidor MCP en línea · ${c.tools.length} herramientas listas`;
+}).catch(()=>{$('#cfg').innerHTML='<span class="dot bad"></span>Sin conexión con el backend';$('#e-estado').innerHTML='<span class="dot bad"></span>Sin conexión con el servidor. ¿Está corriendo app.py?'});
 async function iniciarSesion(){
   let auth=false;
   try{auth=(await (await _f('/api/config')).json()).auth}catch{}
@@ -968,10 +1438,22 @@ async function iniciarSesion(){
   if(!tokenSes()){mostrarLogin();return}
   const r=await fetch('/api/me');
   if(!r.ok)return;
-  const me=await r.json();
-  document.body.dataset.rol=me.rol;ES_TEC=me.rol!=='usuario';document.getElementById('who').dataset.correo=me.correo||'';
+  const me=await r.json();ME=me;
+  const tecReal=me.rol!=='usuario';
+  VISTA_USUARIO=tecReal&&VISTA.get()==='usuario';
+  const rolVista=VISTA_USUARIO?'usuario':me.rol;
+  document.body.dataset.rol=rolVista;ES_TEC=rolVista!=='usuario';document.getElementById('who').dataset.correo=me.correo||'';
   $('#who').textContent=me.usuario+' · '+me.rol;$('#who').hidden=false;$('#b-out').hidden=false;
-  if(!ES_TEC){document.querySelector('nav [data-v="dash"]').textContent='Mis tickets';ir('portal');setTimeout(()=>abrirChat(true),700)}
+  if(tecReal){
+    const nomRol=me.rol==='admin'?'Admin':'Soporte';
+    $('#sw-tec').textContent=nomRol;$('#perfil-sw').hidden=false;
+    $$('#perfil-sw [data-vista]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.vista==='usuario')===VISTA_USUARIO));
+    if(VISTA_USUARIO){
+      $('#vista-bar').innerHTML=`Estás viendo el panel como usuario: solo tus tickets, el chat y la base de conocimiento. Tus permisos de ${esc(nomRol.toLowerCase())} siguen activos.<button type="button" data-vista="tecnico">Volver a ${esc(nomRol)}</button>`;
+      $('#vista-bar').hidden=false;
+    }
+  }
+  if(!ES_TEC){document.querySelector('nav [data-v="dash"]').textContent='Mis tickets';$('#tb-titulo').textContent='Mis tickets';ir('portal');setTimeout(()=>abrirChat(true),700)}
   dash();
 }
 iniciarSesion();
