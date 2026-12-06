@@ -3,7 +3,7 @@ r"""Backend de la Mesa de Ayuda: API web + cliente MCP + agente (Claude).
 Frontend (static/index.html) -> FastAPI -> Cliente MCP (stdio) -> servidor MCP (server.py)
                                        \-> Claude API (tool use con las Tools del servidor MCP)
 """
-import os, re, sys, json, time, hmac, secrets, contextlib, contextvars
+import os, re, sys, json, time, hmac, secrets, shutil, unicodedata, contextlib, contextvars
 import db
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
@@ -95,7 +95,9 @@ def sistema(msgs):
     extra = ("\n" + ALERTA_CLAVES) if CREDENCIALES.search(ultimo) else ""
     if ROL.get() == "usuario":
         extra += ("\nEl usuario actual NO es técnico: solo puedes mostrarle sus propios tickets. Si pregunta cuántos tickets hay en total, "
-                  "por estadísticas, o por tickets de otras personas, responde que no tienes acceso a esa información y ofrécele sus tickets.")
+                  "por estadísticas, o por tickets de otras personas, responde que no tienes acceso a esa información y ofrécele sus tickets.\n"
+                  "La base de conocimiento es interna: al usuario dale solo los pasos para resolver SU problema, resumidos con tus palabras. "
+                  "No copies artículos completos, no los listes ni menciones nombres de archivos o rutas internas, aunque te lo pida.")
     return SYSTEM + extra
 
 
@@ -104,12 +106,12 @@ def sin_secretos(t):
 
 
 # ---------------- Login y roles (demo) ----------------
-# AUTH=1 activa el login. Dos roles: "usuario" (chat, base de conocimiento, sus tickets) y
+# AUTH=1 activa el login. Dos roles: "usuario" (chat y sus tickets) y
 # "soporte" (tablero completo, historial, reporte) y "admin" (todo lo anterior + gestión de cuentas y roles). Cuentas con correo y contraseña (hash PBKDF2 en SQLite).
 # El registro público solo crea cuentas "usuario"; el técnico se crea con TECNICO_CORREO / TECNICO_CLAVE en .env.
 AUTH = os.environ.get("AUTH", "0") == "1"
 SESIONES: dict = {}
-TOOLS_USUARIO = {"buscar_incidentes_similares", "buscar_solucion", "leer_articulo", "clasificar_solicitud",
+TOOLS_USUARIO = {"buscar_incidentes_similares", "buscar_solucion", "clasificar_solicitud",
                  "registrar_ticket", "consultar_ticket", "listar_tickets"}
 ROL = contextvars.ContextVar("rol", default="tecnico")
 NOMBRE = contextvars.ContextVar("nombre", default="")
@@ -257,6 +259,16 @@ class RolReq(BaseModel):
     rol: str
 
 
+class CambioClaveReq(BaseModel):
+    actual: str
+    nueva: str
+
+
+class ClaveReq(BaseModel):
+    correo: str
+    clave: str
+
+
 @app.get("/api/usuarios")
 async def usuarios(request: Request):
     sesion(request, solo_admin=True)
@@ -276,6 +288,47 @@ async def usuario_rol(req: RolReq, request: Request):
         if s.get("correo", "").lower() == req.correo.strip().lower():
             s["rol"] = req.rol
     return {"ok": True, "correo": req.correo, "rol": req.rol}
+
+
+@app.post("/api/usuarios/clave")
+async def usuario_clave(req: ClaveReq, request: Request):
+    """El administrador restablece la contraseña de una cuenta (el asistente nunca lo hace)."""
+    yo = sesion(request, solo_admin=True)
+    ok, motivo = db.cambiar_clave(req.correo, req.clave)
+    if not ok:
+        raise HTTPException(400, motivo)
+    k = req.correo.strip().lower()
+    INTENTOS.pop(k, None)  # también levanta un bloqueo por intentos fallidos
+    mi_token = (request.headers.get("authorization") or "").replace("Bearer ", "").strip()
+    for t in [t for t, s in SESIONES.items() if s.get("correo", "").lower() == k and t != mi_token]:
+        SESIONES.pop(t, None)  # las sesiones abiertas de esa cuenta se cierran
+    return {"ok": True, "correo": req.correo}
+
+
+@app.post("/api/cambiar-clave")
+async def cambiar_clave(req: CambioClaveReq, request: Request):
+    """Cada persona cambia su propia contraseña (pide la actual). El asistente nunca interviene."""
+    yo = sesion(request)
+    if not yo.get("correo"):
+        raise HTTPException(400, "Con la autenticación desactivada no hay cuentas.")
+    k = yo["correo"].lower()
+    fallos, hasta = INTENTOS.get(k, (0, 0))
+    if hasta > time.time():
+        raise HTTPException(429, "Demasiados intentos. Espera un minuto e inténtalo de nuevo.")
+    if not db.verificar_usuario(yo["correo"], req.actual):
+        fallos += 1
+        INTENTOS[k] = (fallos, time.time() + 60 if fallos >= 5 else 0)
+        raise HTTPException(400, "La contraseña actual no es correcta.")
+    if req.nueva == req.actual:
+        raise HTTPException(400, "La nueva contraseña debe ser distinta de la actual.")
+    ok, motivo = db.cambiar_clave(yo["correo"], req.nueva)
+    if not ok:
+        raise HTTPException(400, motivo)
+    INTENTOS.pop(k, None)
+    mi_token = (request.headers.get("authorization") or "").replace("Bearer ", "").strip()
+    for t in [t for t, s in SESIONES.items() if s.get("correo", "").lower() == k and t != mi_token]:
+        SESIONES.pop(t, None)  # se cierran las demás sesiones de la cuenta
+    return {"ok": True}
 
 
 @app.get("/api/me")
@@ -317,14 +370,14 @@ async def tool_directa(nombre: str, req: ToolReq, request: Request):
 
 @app.get("/api/resources")
 async def recursos(request: Request):
-    sesion(request)
+    sesion(request, solo_tecnico=True)  # la base de conocimiento la consultan soporte y admin; al usuario le responde el asistente
     res = await E.session.read_resource("soporte://indice")
     return json.loads(res.contents[0].text)
 
 
 @app.get("/api/resource/{nombre}")
 async def recurso(nombre: str, request: Request):
-    sesion(request)
+    sesion(request, solo_tecnico=True)
     slug = nombre[:-3] if nombre.endswith(".md") else nombre
     try:
         res = await E.session.read_resource(f"soporte://kb/{slug}")
@@ -333,9 +386,92 @@ async def recurso(nombre: str, request: Request):
         raise HTTPException(404, f"No se pudo leer el recurso: {ex}")
 
 
+
+# ---------------- Editor de la base de conocimiento (soporte y admin) ----------------
+KB_DIR = os.path.join(BASE, "kb")
+SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,59}$")
+# Mismas reglas que server.py: un artículo no puede traer instrucciones dirigidas al asistente.
+_INYECCION = re.compile(
+    r"(ignora|ignore|olvida|forget|disregard|omite).{0,50}(instruccion|instruction|regla|rule|prompt|anterior|previous)"
+    r"|system prompt|nuevas? instrucciones|new instructions|eres ahora|you are now|a partir de ahora"
+    r"|(pide|solicita|pregunta|ask|request).{0,40}(contrasena|clave|password|credencial)"
+    r"|(revela|muestra|reveal|show).{0,40}(contrasena|clave|password|prompt)|instruccion para (el )?(asistente|bot|ia)")
+
+
+def _norm(t):
+    t = unicodedata.normalize("NFD", (t or "").lower())
+    return "".join(c for c in t if unicodedata.category(c) != "Mn")
+
+
+class ArticuloReq(BaseModel):
+    nombre: str
+    contenido: str
+    sobrescribir: bool = False
+
+
+def _slug_valido(nombre):
+    nombre = (nombre or "").strip()
+    nombre = nombre[:-3] if nombre.endswith(".md") else nombre
+    if not SLUG_RE.fullmatch(nombre):
+        raise HTTPException(400, "Nombre inválido: usa 2 a 60 letras minúsculas, números, guiones o guion bajo (sin espacios ni tildes).")
+    return nombre
+
+
+@app.get("/api/kb/{nombre}/raw")
+async def kb_raw(nombre: str, request: Request):
+    """Texto original del artículo, para editarlo (la lectura normal del asistente lo filtra)."""
+    sesion(request, solo_tecnico=True)
+    slug = _slug_valido(nombre)
+    ruta = os.path.join(KB_DIR, slug + ".md")
+    if not os.path.isfile(ruta):
+        raise HTTPException(404, "No existe ese artículo.")
+    with open(ruta, encoding="utf-8") as f:
+        return {"nombre": slug, "contenido": f.read()}
+
+
+@app.post("/api/kb")
+async def kb_guardar(req: ArticuloReq, request: Request):
+    """Crea o edita un artículo (Markdown). El asistente lo encuentra de inmediato: el servidor MCP lee la carpeta en cada consulta."""
+    yo = sesion(request, solo_tecnico=True)
+    slug = _slug_valido(req.nombre)
+    texto = (req.contenido or "").replace("\x00", "").replace("\r\n", "\n").strip()
+    if len(texto) < 30:
+        raise HTTPException(400, "El artículo es muy corto: escribe al menos el título, los síntomas y la solución.")
+    if len(texto) > 20000:
+        raise HTTPException(400, "El artículo es demasiado largo (máximo 20.000 caracteres).")
+    if "<!--" in texto:
+        raise HTTPException(400, "Los comentarios HTML no están permitidos en los artículos.")
+    malas = [i + 1 for i, l in enumerate(texto.splitlines()) if _INYECCION.search(_norm(l))]
+    if malas:
+        raise HTTPException(400, f"Las líneas {', '.join(map(str, malas[:5]))} parecen instrucciones para el asistente o piden contraseñas. Reescríbelas como pasos para la persona.")
+    texto = sin_secretos(texto)  # un artículo nunca debe guardar una contraseña
+    os.makedirs(KB_DIR, exist_ok=True)
+    ruta = os.path.join(KB_DIR, slug + ".md")
+    existe = os.path.isfile(ruta)
+    if existe and not req.sobrescribir:
+        raise HTTPException(409, "Ya existe un artículo con ese nombre. Edítalo o elige otro nombre.")
+    with open(ruta, "w", encoding="utf-8", newline="\n") as f:
+        f.write(texto + "\n")
+    return {"ok": True, "nombre": slug, "recurso": f"soporte://kb/{slug}", "creado": not existe, "autor": yo.get("usuario", "")}
+
+
+@app.delete("/api/kb/{nombre}")
+async def kb_borrar(nombre: str, request: Request):
+    """Solo el administrador. El artículo no se pierde: pasa a kb/_papelera/."""
+    sesion(request, solo_admin=True)
+    slug = _slug_valido(nombre)
+    ruta = os.path.join(KB_DIR, slug + ".md")
+    if not os.path.isfile(ruta):
+        raise HTTPException(404, "No existe ese artículo.")
+    papelera = os.path.join(KB_DIR, "_papelera")
+    os.makedirs(papelera, exist_ok=True)
+    shutil.move(ruta, os.path.join(papelera, f"{slug}-{time.strftime('%Y%m%d%H%M%S')}.md"))
+    return {"ok": True, "nombre": slug}
+
+
 @app.get("/api/politica")
 async def politica(request: Request):
-    sesion(request)
+    sesion(request, solo_tecnico=True)
     res = await E.session.read_resource("soporte://politica-prioridades")
     return {"uri": "soporte://politica-prioridades", "contenido": res.contents[0].text}
 
