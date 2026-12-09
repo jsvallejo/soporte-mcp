@@ -1,0 +1,58 @@
+{
+  "name": "Aviso al técnico",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ticket-alta",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "414060eb-0823-44bf-91dd-713304ce1d0b",
+      "name": "Webhook",
+      "webhookId": "24f66c7e-440b-4cc3-8276-5543752a8968"
+    },
+    {
+      "parameters": {
+        "jsCode": "const t = $json.body || $json;\nconsole.log(\"NUEVO TICKET ALTA:\", JSON.stringify(t));\nreturn [{ json: { aviso: \"Ticket de prioridad alta recibido\", datos: t } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "deeb5213-5a83-4d73-b936-1059d22fc9aa",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "afa7fbf3-d76a-4065-8b90-e2107011f25a",
+  "meta": {
+    "instanceId": "ce648b903594bed5d1b9df0ded834c1d2b6fe8129137a935e400b0e6d038d1ca"
+  },
+  "id": "OZr2CMMgrjIdg1zZ",
+  "tags": []
+}
