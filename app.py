@@ -496,7 +496,8 @@ async def chat(req: ChatReq, request: Request):
     sesion(request)
     if not hay_key():
         return JSONResponse({"error": "Falta la API key. Crea el archivo .env con NVIDIA_API_KEY (ver README)."}, status_code=400)
-    msgs = [{"role": m["role"], "content": str(m["content"])[:4000]} for m in req.mensajes
+    # Las contraseñas que alguien escriba por error se tapan ANTES de llegar al proveedor del modelo.
+    msgs = [{"role": m["role"], "content": sin_secretos(str(m["content"])[:4000])} for m in req.mensajes
             if m.get("role") in ("user", "assistant")]
     traza = []
     try:
